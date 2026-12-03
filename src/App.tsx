@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { ReactLenis, useLenis } from 'lenis/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import { GoogleAnalytics } from './components/GoogleAnalytics';
@@ -29,18 +30,58 @@ import { AdminAuthProvider } from './contexts/AdminAuthContext';
 import AdminPage from './pages/AdminPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ThanksPage from './pages/ThanksPage';
+import ReviewPage from './pages/ReviewPage';
 
+// Every route change starts at the top. Lenis keeps its own scroll target, so it has
+// to be told as well, otherwise it glides back to where the last page was.
 function ScrollToTop() {
   const location = useLocation();
+  const lenis = useLenis();
   React.useEffect(() => {
+    // A link such as /gallery#reviews lands on that section, clear of the fixed header
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target) {
+      const frame = requestAnimationFrame(() => {
+        if (lenis) lenis.scrollTo(target, { offset: -96, immediate: true, force: true });
+        else window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 96);
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
     window.scrollTo(0, 0);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash, lenis]);
   return null;
 }
+
+// One smooth-scroll setup for the whole site. Visitors who ask for reduced motion
+// get the browser's native scrolling.
+const prefersReducedMotion =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const SmoothScroll: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  if (prefersReducedMotion) return <>{children}</>;
+  return (
+    <ReactLenis root options={{ lerp: 0.11, wheelMultiplier: 1, smoothWheel: true, syncTouch: false }}>
+      {children}
+    </ReactLenis>
+  );
+};
+
+// A short fade each time the route changes. Opacity only: a transform here would
+// break the pinned hero and anything else that is sticky or fixed.
+const PageFade: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="page-fade">
+      {children}
+    </div>
+  );
+};
 
 function App() {
   return (
     <Router>
+      <SmoothScroll>
       <RequestModalProvider>
         <GoogleAnalytics />
         <SkipLink />
@@ -48,6 +89,7 @@ function App() {
         <div className="font-body text-gray-800 bg-white min-h-screen">
           <Header />
           <main id="main-content" className="w-full bg-white" role="main" tabIndex={-1}>
+            <PageFade>
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/designs" element={<DesignsPage />} />
@@ -55,6 +97,7 @@ function App() {
               <Route path="/blog" element={<BlogPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/thanks" element={<ThanksPage />} />
+              <Route path="/review" element={<ReviewPage />} />
               <Route path="/faq" element={<FAQPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/admin" element={<AdminAuthProvider><AdminPage /></AdminAuthProvider>} />
@@ -73,12 +116,14 @@ function App() {
               <Route path="/bungalow" element={<BungalowPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
+            </PageFade>
           </main>
           <Footer />
         </div>
       </RequestModalProvider>
+      </SmoothScroll>
     </Router>
   );
-};
+}
 
 export default App;

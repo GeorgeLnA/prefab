@@ -2,3 +2,12 @@
 dist
 node_modules
 .env
+hero-film/node_modules
+hero-film/out
+
+# Local only: not part of the site
+retired-media
+image-originals
+hero-film
+.claude
+.DS_Store

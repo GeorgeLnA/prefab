@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { focalFor } from '../data/focal';
 import { useNavigate } from 'react-router-dom';
 import { houseData, getHousesByCategory } from '../data/houses';
 import { insertDesignRequest } from '../lib/submission-insert';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
+import FilterChips from '../components/series/FilterChips';
 import { buildKeywords } from '../data/seo-keywords';
+import { cn } from '../lib/utils';
 
 const DesignFormPage: React.FC = () => {
   const navigate = useNavigate();
@@ -80,6 +84,20 @@ const DesignFormPage: React.FC = () => {
   const nextStep = () => setStep(prev => prev + 1);
   const prevStep = () => setStep(prev => prev - 1);
 
+  // Steps differ a lot in height, so bring the top of the form back into view on each change.
+  const formRef = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const section = formRef.current;
+    if (!section) return;
+    // Leave the band's top edge tucked behind the floating header.
+    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - 56 });
+  }, [step]);
+
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -114,6 +132,33 @@ const DesignFormPage: React.FC = () => {
     }
   };
 
+  const STEP_COUNT = 5;
+
+  const summary: Array<[string, React.ReactNode]> = [
+    ['Base Design', formData.selectedBase],
+    ['Size', formData.size],
+    ['Floors', formData.floors],
+    ['Bedrooms', formData.rooms],
+    ['Bathrooms', formData.bathrooms],
+    ['Wood Type', formData.woodType],
+    ['Budget', `£${formData.budget ? Number(formData.budget).toLocaleString() : 'Not specified'}`],
+    ['Timeline', formData.timeline],
+    ['Location', formData.location || 'Not specified'],
+    ['Smart Home', formData.smartHome ? 'Yes' : 'No'],
+    ['Solar Panels', formData.solarPanels ? 'Yes' : 'No'],
+    ['Financing', formData.financing],
+  ];
+
+  const stepHeading = (title: string, text: string) => (
+    <div className="mb-8">
+      <p className="eyebrow mb-3">
+        Step {step} of {STEP_COUNT}
+      </p>
+      <h2 className="title-section text-gray-900">{title}</h2>
+      <p className="lead mt-3 text-gray-600">{text}</p>
+    </div>
+  );
+
   return (
     <>
       <SEO
@@ -123,390 +168,414 @@ const DesignFormPage: React.FC = () => {
         keywords={buildKeywords('design modular home UK, custom prefab home builder Oxford London, prefabricated house design, modular home configurator, instant quote prefab', { includeServices: true })}
       />
       <div className="bg-white">
-      <div className="pt-28 sm:pt-32 md:pt-36 lg:pt-40 pb-24 sm:pb-28 min-h-screen bg-gray-50">
-      <div className="w-full px-4 sm:px-5">
-        <div className="w-full">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-thin text-primary mb-4">DESIGN YOUR DREAM HOME</h1>
-          <p className="text-xl text-gray-600">Let's create something amazing together</p>
-        </div>
+        <PageHero title="Design Your Dream Home" lead="Let's create something amazing together" />
 
-        <div className="bg-white rounded-xl shadow-lg p-8">
-          {/* Step 1: House Base Selection */}
-          {step === 1 && (
+        <section ref={formRef} className="min-h-[60vh] bg-white pb-44 pt-12 md:pt-20">
+          <div className="site-container">
             <div>
-              <h2 className="text-3xl font-thin text-gray-800 mb-2">Choose Your House Base</h2>
-              <p className="text-gray-600 mb-6">Select a foundation design to start with</p>
+              {/* Step 1: House Base Selection */}
+              {step === 1 && (
+                <div>
+                  {stepHeading('Choose Your House Base', 'Select a foundation design to start with')}
 
-              {/* Series filter */}
-              <div className="flex flex-wrap gap-2 sm:gap-3 mb-6">
-                {designSeriesOptions.map((series) => (
-                  <button
-                    key={series}
-                    type="button"
-                    onClick={() => setSelectedSeries(series)}
-                    className={`px-4 py-2 rounded-lg text-sm font-thin transition-all duration-200 ${
-                      selectedSeries === series
-                        ? 'bg-primary text-black'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    {series}
-                  </button>
-                ))}
-              </div>
+                  <FilterChips
+                    label="Filter by series"
+                    options={designSeriesOptions.map((series) => ({ value: series, label: series }))}
+                    value={selectedSeries}
+                    onChange={setSelectedSeries}
+                    className="mb-8"
+                  />
 
-              <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                {basesForSelection.map((house) => (
-                  <button
-                    key={house.name}
-                    type="button"
-                    onClick={() => handleInputChange('selectedBase', house.name)}
-                    className={`rounded-xl overflow-hidden shadow-md border-3 transition-all duration-300 md:hover:scale-105 ${
-                      formData.selectedBase === house.name
-                        ? 'border-primary ring-4 ring-primary/20'
-                        : 'border-gray-200 md:hover:border-primary/50'
-                    }`}
-                  >
-                    <img src={house.imageUrl} alt={house.name} className="w-full h-48 object-cover" />
-                    <div className="p-4">
-                      <div className="font-thin text-lg mb-1">{house.name}</div>
-                      <div className="text-gray-500 text-sm">{house.squareFeet} ft² • {house.type}</div>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-3">
+                    {basesForSelection.map((house) => {
+                      const selected = formData.selectedBase === house.name;
+                      return (
+                        <button
+                          key={house.name}
+                          type="button"
+                          onClick={() => handleInputChange('selectedBase', house.name)}
+                          aria-pressed={selected}
+                          className="group block w-full text-left"
+                        >
+                          <div
+                            className={cn(
+                              'relative aspect-[3/2] overflow-hidden rounded-xl bg-gray-100',
+                              selected && 'ring-2 ring-gray-900 ring-offset-2',
+                            )}
+                          >
+                            <img src={house.imageUrl} style={{ objectPosition: focalFor(house.imageUrl) }} alt={house.name} className="h-full w-full object-cover" loading="lazy" />
+                            {selected && (
+                              <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded bg-gray-900 text-primary">
+                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                </svg>
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            className={cn(
+                              'mt-4 border-b pb-3 transition-colors',
+                              selected ? 'border-gray-900' : 'border-gray-200 group-hover:border-gray-400',
+                            )}
+                          >
+                            <span className="block text-lg font-light tracking-tight text-gray-900">{house.name}</span>
+                          </div>
+                          <p className="tabular mt-3 text-sm text-gray-600">
+                            {house.squareFeet.toLocaleString('en-GB')} ft² · {house.type}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Design & Size */}
+              {step === 2 && (
+                <div>
+                  {stepHeading('Design & Size Details', 'Customize the layout and dimensions')}
+
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div>
+                      <label htmlFor="design-size" className="field-label">House Size</label>
+                      <select
+                        id="design-size"
+                        value={formData.size}
+                        onChange={(e) => handleInputChange('size', e.target.value)}
+                        className="field"
+                      >
+                        <option value="Small">Small (538-861 ft² / 50-80 m²)</option>
+                        <option value="Medium">Medium (861-1292 ft² / 80-120 m²)</option>
+                        <option value="Large">Large (1292-1938 ft² / 120-180 m²)</option>
+                        <option value="Extra Large">Extra Large (1938+ ft² / 180+ m²)</option>
+                      </select>
                     </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
-          {/* Step 2: Design & Size */}
-          {step === 2 && (
-            <div>
-              <h2 className="text-3xl font-thin text-gray-800 mb-2">Design & Size Details</h2>
-              <p className="text-gray-600 mb-8">Customize the layout and dimensions</p>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">House Size</label>
-                  <select 
-                    value={formData.size} 
-                    onChange={(e) => handleInputChange('size', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  >
-                    <option value="Small">Small (538-861 ft² / 50-80 m²)</option>
-                    <option value="Medium">Medium (861-1292 ft² / 80-120 m²)</option>
-                    <option value="Large">Large (1292-1938 ft² / 120-180 m²)</option>
-                    <option value="Extra Large">Extra Large (1938+ ft² / 180+ m²)</option>
-                  </select>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Number of Floors</label>
-                  <select 
-                    value={formData.floors} 
-                    onChange={(e) => handleInputChange('floors', Number(e.target.value))}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  >
-                    <option value={1}>1 Floor</option>
-                    <option value={1.5}>1.5 Floors</option>
-                    <option value={2}>2 Floors</option>
-                    <option value={3}>3 Floors</option>
-                  </select>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Bedrooms</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={8}
-                    value={formData.rooms}
-                    onChange={(e) => handleInputChange('rooms', Number(e.target.value))}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Bathrooms</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={5}
-                    value={formData.bathrooms}
-                    onChange={(e) => handleInputChange('bathrooms', Number(e.target.value))}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
+                    <div>
+                      <label htmlFor="design-floors" className="field-label">Number of Floors</label>
+                      <select
+                        id="design-floors"
+                        value={formData.floors}
+                        onChange={(e) => handleInputChange('floors', Number(e.target.value))}
+                        className="field"
+                      >
+                        <option value={1}>1 Floor</option>
+                        <option value={1.5}>1.5 Floors</option>
+                        <option value={2}>2 Floors</option>
+                        <option value={3}>3 Floors</option>
+                      </select>
+                    </div>
 
-          {/* Step 3: Budget & Timeline */}
-          {step === 3 && (
-            <div>
-              <h2 className="text-3xl font-thin text-gray-800 mb-2">Budget & Timeline</h2>
-              <p className="text-gray-600 mb-8">Tell us about your budget and preferred timeline</p>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Budget Range (£)</label>
-                  <input
-                    type="number"
-                    placeholder="e.g. 250000"
-                    value={formData.budget}
-                    onChange={(e) => handleInputChange('budget', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Preferred Timeline</label>
-                  <select 
-                    value={formData.timeline} 
-                    onChange={(e) => handleInputChange('timeline', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  >
-                    <option value="ASAP">ASAP (Rush order)</option>
-                    <option value="1-3 months">1-3 months</option>
-                    <option value="3-6 months">3-6 months</option>
-                    <option value="6-12 months">6-12 months</option>
-                    <option value="12+ months">12+ months</option>
-                  </select>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Financing Method</label>
-                  <select 
-                    value={formData.financing} 
-                    onChange={(e) => handleInputChange('financing', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  >
-                    <option value="Cash">Cash Payment</option>
-                    <option value="Mortgage">Mortgage</option>
-                    <option value="Financing">Company Financing</option>
-                    <option value="Mixed">Mixed Payment</option>
-                  </select>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Project Location</label>
-                  <input
-                    type="text"
-                    placeholder="City, Region"
-                    value={formData.location}
-                    onChange={(e) => handleInputChange('location', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Site Type</label>
-                  <select 
-                    value={formData.siteType} 
-                    onChange={(e) => handleInputChange('siteType', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  >
-                    <option value="Flat">Flat Ground</option>
-                    <option value="Sloped">Sloped Ground</option>
-                    <option value="Uneven">Uneven Terrain</option>
-                    <option value="Waterfront">Waterfront</option>
-                  </select>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Utilities Status</label>
-                  <select 
-                    value={formData.utilities} 
-                    onChange={(e) => handleInputChange('utilities', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  >
-                    <option value="Available">All Available</option>
-                    <option value="Partial">Partially Available</option>
-                    <option value="None">None Available</option>
-                    <option value="Unknown">Unknown</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          )}
+                    <div>
+                      <label htmlFor="design-rooms" className="field-label">Bedrooms</label>
+                      <input
+                        id="design-rooms"
+                        type="number"
+                        min={1}
+                        max={8}
+                        value={formData.rooms}
+                        onChange={(e) => handleInputChange('rooms', Number(e.target.value))}
+                        className="field"
+                      />
+                    </div>
 
-          {/* Step 4: Additional Details */}
-          {step === 4 && (
-            <div>
-              <h2 className="text-3xl font-thin text-gray-800 mb-2">Additional Details</h2>
-              <p className="text-gray-600 mb-8">Share any special requirements or comments</p>
-              
-              <div className="space-y-6 mb-8">
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Special Requirements</label>
-                  <textarea
-                    rows={4}
-                    placeholder="Any accessibility needs, special features, or specific requirements..."
-                    value={formData.specialRequirements}
-                    onChange={(e) => handleInputChange('specialRequirements', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
+                    <div>
+                      <label htmlFor="design-bathrooms" className="field-label">Bathrooms</label>
+                      <input
+                        id="design-bathrooms"
+                        type="number"
+                        min={1}
+                        max={5}
+                        value={formData.bathrooms}
+                        onChange={(e) => handleInputChange('bathrooms', Number(e.target.value))}
+                        className="field"
+                      />
+                    </div>
+                  </div>
                 </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Additional Comments</label>
-                  <textarea
-                    rows={4}
-                    placeholder="Tell us more about your vision, preferences, or any other details..."
-                    value={formData.additionalComments}
-                    onChange={(e) => handleInputChange('additionalComments', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
+              )}
 
-          {/* Step 5: Contact Information & Summary */}
-          {step === 5 && (
-            <div>
-              <h2 className="text-3xl font-thin text-gray-800 mb-2">Contact Information</h2>
-              <p className="text-gray-600 mb-8">How can we reach you?</p>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+              {/* Step 3: Budget & Timeline */}
+              {step === 3 && (
                 <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Full Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => handleInputChange('name', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Email Address *</label>
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Phone Number *</label>
-                  <input
-                    type="tel"
-                    required
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange('phone', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Preferred Contact Method</label>
-                  <select 
-                    value={formData.preferredContact} 
-                    onChange={(e) => handleInputChange('preferredContact', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  >
-                    <option value="Email">Email</option>
-                    <option value="Phone">Phone</option>
-                    <option value="Both">Both</option>
-                  </select>
-                </div>
-                
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-thin text-gray-700 mb-2">Address</label>
-                  <input
-                    type="text"
-                    placeholder="Your current address"
-                    value={formData.address}
-                    onChange={(e) => handleInputChange('address', e.target.value)}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-              </div>
-              
-              {/* Summary */}
-              <div className="bg-gray-50 rounded-xl p-6 mb-8">
-                <h3 className="text-xl font-thin text-gray-800 mb-4">Project Summary</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                  <div><strong>Base Design:</strong> {formData.selectedBase}</div>
-                  <div><strong>Size:</strong> {formData.size}</div>
-                  <div><strong>Floors:</strong> {formData.floors}</div>
-                  <div><strong>Bedrooms:</strong> {formData.rooms}</div>
-                  <div><strong>Bathrooms:</strong> {formData.bathrooms}</div>
-                  <div><strong>Wood Type:</strong> {formData.woodType}</div>
-                  <div><strong>Budget:</strong> £{formData.budget ? Number(formData.budget).toLocaleString() : 'Not specified'}</div>
-                  <div><strong>Timeline:</strong> {formData.timeline}</div>
-                  <div><strong>Location:</strong> {formData.location || 'Not specified'}</div>
-                  <div><strong>Smart Home:</strong> {formData.smartHome ? 'Yes' : 'No'}</div>
-                  <div><strong>Solar Panels:</strong> {formData.solarPanels ? 'Yes' : 'No'}</div>
-                  <div><strong>Financing:</strong> {formData.financing}</div>
-                </div>
-              </div>
-              
-              {submitError && <p className="text-red-600 text-sm mb-4">{submitError}</p>}
-            </div>
-          )}
-        </div>
-        </div>
-      </div>
+                  {stepHeading('Budget & Timeline', 'Tell us about your budget and preferred timeline')}
 
-      {/* Fixed bottom nav: island (same width/padding as header) */}
-      {showNavBar && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 px-4 sm:px-5 pb-4 sm:pb-5">
-          <div className="max-w-6xl mx-auto">
-            <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-200 p-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-            {step > 1 && (
-              <button
-                type="button"
-                onClick={prevStep}
-                className="px-5 py-2.5 rounded-lg text-sm font-thin bg-gray-200 text-gray-800 hover:bg-gray-300 transition-colors"
-              >
-                ← Back
-              </button>
-            )}
-            {step < 5 ? (
-              <button
-                type="button"
-                onClick={nextStep}
-                disabled={step === 1 && !canProceedStep1}
-                className="px-6 py-2.5 rounded-lg text-sm font-thin bg-primary text-black hover:bg-primary/90 disabled:opacity-50 disabled:pointer-events-none transition-colors"
-              >
-                {nextStepLabels[step]}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleSubmit}
-                disabled={submitting || !canSubmitStep5}
-                className="px-6 py-2.5 rounded-lg text-sm font-thin bg-primary text-black hover:bg-primary/90 disabled:opacity-50 disabled:pointer-events-none transition-colors"
-              >
-                {submitting ? 'Sending…' : 'Submit Design Request'}
-              </button>
-            )}
-            </div>
-            <div className="flex flex-col items-stretch min-w-0 flex-1 ml-4">
-              <div className="flex items-center justify-end gap-2 text-sm">
-                <span className="text-gray-500">{Math.round((step / 5) * 100)}% Complete</span>
-              </div>
-              <div className="w-full mt-1.5 bg-gray-200 rounded-full h-1.5 overflow-hidden">
-                <div
-                  className="bg-primary h-full rounded-full transition-all duration-300"
-                  style={{ width: `${(step / 5) * 100}%` }}
-                />
-              </div>
-            </div>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div>
+                      <label htmlFor="design-budget" className="field-label">Budget Range (£)</label>
+                      <input
+                        id="design-budget"
+                        type="number"
+                        placeholder="e.g. 250000"
+                        value={formData.budget}
+                        onChange={(e) => handleInputChange('budget', e.target.value)}
+                        className="field"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-timeline" className="field-label">Preferred Timeline</label>
+                      <select
+                        id="design-timeline"
+                        value={formData.timeline}
+                        onChange={(e) => handleInputChange('timeline', e.target.value)}
+                        className="field"
+                      >
+                        <option value="ASAP">ASAP (Rush order)</option>
+                        <option value="1-3 months">1-3 months</option>
+                        <option value="3-6 months">3-6 months</option>
+                        <option value="6-12 months">6-12 months</option>
+                        <option value="12+ months">12+ months</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-financing" className="field-label">Financing Method</label>
+                      <select
+                        id="design-financing"
+                        value={formData.financing}
+                        onChange={(e) => handleInputChange('financing', e.target.value)}
+                        className="field"
+                      >
+                        <option value="Cash">Cash Payment</option>
+                        <option value="Mortgage">Mortgage</option>
+                        <option value="Financing">Company Financing</option>
+                        <option value="Mixed">Mixed Payment</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-location" className="field-label">Project Location</label>
+                      <input
+                        id="design-location"
+                        type="text"
+                        placeholder="City, Region"
+                        value={formData.location}
+                        onChange={(e) => handleInputChange('location', e.target.value)}
+                        className="field"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-site-type" className="field-label">Site Type</label>
+                      <select
+                        id="design-site-type"
+                        value={formData.siteType}
+                        onChange={(e) => handleInputChange('siteType', e.target.value)}
+                        className="field"
+                      >
+                        <option value="Flat">Flat Ground</option>
+                        <option value="Sloped">Sloped Ground</option>
+                        <option value="Uneven">Uneven Terrain</option>
+                        <option value="Waterfront">Waterfront</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-utilities" className="field-label">Utilities Status</label>
+                      <select
+                        id="design-utilities"
+                        value={formData.utilities}
+                        onChange={(e) => handleInputChange('utilities', e.target.value)}
+                        className="field"
+                      >
+                        <option value="Available">All Available</option>
+                        <option value="Partial">Partially Available</option>
+                        <option value="None">None Available</option>
+                        <option value="Unknown">Unknown</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 4: Additional Details */}
+              {step === 4 && (
+                <div>
+                  {stepHeading('Additional Details', 'Share any special requirements or comments')}
+
+                  <div className="max-w-3xl space-y-6">
+                    <div>
+                      <label htmlFor="design-special" className="field-label">Special Requirements</label>
+                      <textarea
+                        id="design-special"
+                        rows={4}
+                        placeholder="Any accessibility needs, special features, or specific requirements..."
+                        value={formData.specialRequirements}
+                        onChange={(e) => handleInputChange('specialRequirements', e.target.value)}
+                        className="field"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-comments" className="field-label">Additional Comments</label>
+                      <textarea
+                        id="design-comments"
+                        rows={4}
+                        placeholder="Tell us more about your vision, preferences, or any other details..."
+                        value={formData.additionalComments}
+                        onChange={(e) => handleInputChange('additionalComments', e.target.value)}
+                        className="field"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 5: Contact Information & Summary */}
+              {step === 5 && (
+                <div>
+                  {stepHeading('Contact Information', 'How can we reach you?')}
+
+                  <div className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div>
+                      <label htmlFor="design-name" className="field-label">Full Name *</label>
+                      <input
+                        id="design-name"
+                        type="text"
+                        required
+                        autoComplete="name"
+                        value={formData.name}
+                        onChange={(e) => handleInputChange('name', e.target.value)}
+                        className="field"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-email" className="field-label">Email Address *</label>
+                      <input
+                        id="design-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={formData.email}
+                        onChange={(e) => handleInputChange('email', e.target.value)}
+                        className="field"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-phone" className="field-label">Phone Number *</label>
+                      <input
+                        id="design-phone"
+                        type="tel"
+                        required
+                        autoComplete="tel"
+                        value={formData.phone}
+                        onChange={(e) => handleInputChange('phone', e.target.value)}
+                        className="field"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="design-preferred-contact" className="field-label">Preferred Contact Method</label>
+                      <select
+                        id="design-preferred-contact"
+                        value={formData.preferredContact}
+                        onChange={(e) => handleInputChange('preferredContact', e.target.value)}
+                        className="field"
+                      >
+                        <option value="Email">Email</option>
+                        <option value="Phone">Phone</option>
+                        <option value="Both">Both</option>
+                      </select>
+                    </div>
+
+                    <div className="md:col-span-2">
+                      <label htmlFor="design-address" className="field-label">Address</label>
+                      <input
+                        id="design-address"
+                        type="text"
+                        placeholder="Your current address"
+                        autoComplete="street-address"
+                        value={formData.address}
+                        onChange={(e) => handleInputChange('address', e.target.value)}
+                        className="field"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Summary */}
+                  <div className="border-t border-gray-900 pt-5">
+                    <h3 className="title-card mb-2 text-gray-900">Project Summary</h3>
+                    <dl className="grid grid-cols-1 gap-x-12 md:grid-cols-2">
+                      {summary.map(([label, value]) => (
+                        <div key={label} className="flex items-baseline justify-between gap-6 border-b border-gray-200 py-3">
+                          <dt className="shrink-0 text-gray-600">{label}</dt>
+                          <dd className="tabular min-w-0 break-words text-right font-medium text-gray-900">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+
+                  {submitError && (
+                    <p className="mt-6 text-sm text-red-600" role="alert">
+                      {submitError}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      )}
-    </div>
-    </div>
+        </section>
+
+        {/* Fixed bottom bar: progress and step buttons */}
+        {showNavBar && (
+          <div className="fixed bottom-0 left-0 right-0 z-40 pb-4 sm:pb-5">
+            <div className="site-container">
+              <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-xl sm:flex-row sm:items-center sm:gap-6 sm:p-4">
+                <div className="order-2 flex items-center gap-3 sm:order-1">
+                  {step > 1 && (
+                    <button type="button" onClick={prevStep} className="btn btn-outline px-4 sm:px-6">
+                      ← Back
+                    </button>
+                  )}
+                  {step < 5 ? (
+                    <button
+                      type="button"
+                      onClick={nextStep}
+                      disabled={step === 1 && !canProceedStep1}
+                      className="btn btn-primary flex-1 px-4 disabled:pointer-events-none sm:flex-none sm:px-6"
+                    >
+                      <span className="sm:hidden">Next →</span>
+                      <span className="hidden sm:inline">{nextStepLabels[step]}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleSubmit}
+                      disabled={submitting || !canSubmitStep5}
+                      className="btn btn-primary flex-1 px-4 disabled:pointer-events-none sm:flex-none sm:px-6"
+                    >
+                      {submitting ? 'Sending…' : 'Submit Design Request'}
+                    </button>
+                  )}
+                </div>
+                <div className="order-1 min-w-0 flex-1 sm:order-2">
+                  <div className="flex items-center justify-between gap-2 text-sm text-gray-600 sm:justify-end">
+                    <span className="sm:hidden">
+                      Step {step} of {STEP_COUNT}
+                    </span>
+                    <span className="tabular">{Math.round((step / 5) * 100)}% Complete</span>
+                  </div>
+                  <div
+                    className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-200"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round((step / 5) * 100)}
+                    aria-label="Form progress"
+                  >
+                    <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${(step / 5) * 100}%` }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </>
   );
 };
 
-export default DesignFormPage; 
+export default DesignFormPage;

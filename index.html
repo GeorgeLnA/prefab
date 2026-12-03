@@ -24,17 +24,16 @@
     </script>
     <meta name="description" content="Discover premium prefab homes engineered for efficiency. Highly energy efficient design, rapid 3-5 day assembly, and sustainable construction. Oxford, London, UK delivery." />
     <title>Prefab Homes | High-Performance, Energy Efficient, Built in Days</title>
-    <!-- Preload hero and modular section videos so thumbnails/first frame show on first load -->
-    <link rel="preload" href="/Now_make_a_202507222209.mp4" as="video" type="video/mp4" />
-    <link rel="preload" href="/Prefab Homes Exhibit Video.webm" as="video" type="video/webm" />
+    <!-- Hero poster shows instantly while the film loads -->
+    <link rel="preload" href="/hero/family-arrival-poster.jpg" as="image" fetchpriority="high" />
     <script>
       window.onbeforeunload = function () {
         window.scrollTo(0, 0);
       };
     </script>
   </head>
-  <body style="background-color: white; margin: 0; padding: 0;">
-    <div id="root" style="background-color: white;"></div>
+  <body>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

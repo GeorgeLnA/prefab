@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import SEO from '../components/SEO';
 import { buildKeywords } from '../data/seo-keywords';
 import { AnimatedButton } from '../components/ui/animated-button';
+import PageHero from '../components/PageHero';
 
 const FAQPage: React.FC = () => {
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
@@ -127,64 +128,67 @@ const FAQPage: React.FC = () => {
         keywords={buildKeywords('prefab homes FAQ UK, prefabricated house questions Oxford London, modular home FAQ, prefab construction pricing warranties')}
       />
       <div className="bg-white">
-      <div className="pt-20">
-        {/* Hero Section */}
-      <section 
-        className="py-20 bg-gray-900 relative overflow-hidden"
-        style={{ width: '100vw', marginLeft: '50%', transform: 'translateX(-50%)', maxWidth: 'none' }}
-      >
-        
-        <div className="w-full px-4 sm:px-5 relative">
-          <div className="text-center">
-            <div className="text-primary text-sm uppercase tracking-wider mb-4 font-body font-thin">FREQUENTLY ASKED QUESTIONS</div>
-            <h1 className="text-5xl md:text-6xl font-heading font-thin text-white mb-6 leading-tight">
-              Everything You Need to Know
-            </h1>
-            <p className="text-xl text-gray-300 leading-relaxed font-body font-normal">
-              Find answers to the most common questions about our prefab homes, 
-              construction process, and services.
-            </p>
-          </div>
-        </div>
-      </section>
+        <PageHero
+          eyebrow="Frequently asked questions"
+          title="Everything You Need to Know"
+          lead="Find answers to the most common questions about our prefab homes, construction process, and services."
+        />
 
-      {/* FAQ Content */}
-      <section className="pt-8 md:pt-20 pb-20 bg-white">
-        <div className="w-full px-4 sm:px-5">
-          <div className="w-full">
+        {/* FAQ Content */}
+        <section className="bg-white">
+          <div className="site-container section">
             {faqCategories.map((category, categoryIndex) => (
-              <div key={categoryIndex} className="mb-12">
-                <h2 className="text-2xl font-thin text-gray-800 mb-8 pb-4 border-b border-gray-200">
+              <div
+                key={categoryIndex}
+                className="grid grid-cols-1 gap-x-16 gap-y-6 border-t border-gray-900 pb-16 pt-8 last:pb-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]"
+              >
+                <h2 className="title-card text-gray-900 lg:sticky lg:top-28 lg:self-start lg:text-xl">
                   {category.title}
                 </h2>
-                
-                <div className="space-y-4">
+
+                <div className="min-w-0 divide-y divide-gray-200 lg:-mt-5">
                   {category.faqs.map((faq, faqIndex) => {
                     const globalIndex = categoryIndex * 100 + faqIndex;
+                    const isOpen = openFAQ === globalIndex;
+                    const buttonId = `faq-question-${globalIndex}`;
+                    const panelId = `faq-answer-${globalIndex}`;
                     return (
-                      <div key={faqIndex} className="border border-gray-200 rounded-lg overflow-hidden">
-                        <button
-                          onClick={() => toggleFAQ(globalIndex)}
-                          className="w-full px-6 py-4 text-left bg-gray-50 hover:bg-gray-100 transition-colors duration-200 flex items-center justify-between rounded-lg"
-                        >
-                          <span className="font-thin text-gray-800">{faq.question}</span>
-                          <svg
-                            className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${
-                              openFAQ === globalIndex ? 'rotate-180' : ''
-                            }`}
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
+                      <div key={faqIndex}>
+                        <h3 className="m-0">
+                          <button
+                            type="button"
+                            id={buttonId}
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            onClick={() => toggleFAQ(globalIndex)}
+                            className="group flex w-full items-center justify-between gap-6 py-5 text-left"
                           >
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </button>
-                        
-                        {openFAQ === globalIndex && (
-                          <div className="px-6 py-4 bg-white border-t border-gray-200">
-                            <p className="text-gray-700 leading-relaxed">{faq.answer}</p>
-                          </div>
-                        )}
+                            <span
+                              className={`text-base leading-snug transition-colors duration-200 ${
+                                isOpen ? 'font-semibold text-gray-900' : 'font-medium text-gray-800 group-hover:text-gray-900'
+                              }`}
+                            >
+                              {faq.question}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className={`relative flex h-8 w-8 flex-shrink-0 items-center justify-center rounded transition-colors duration-200 ${
+                                isOpen ? 'bg-gray-900 text-primary' : 'border border-gray-300 text-gray-700 group-hover:border-gray-900'
+                              }`}
+                            >
+                              <span className="absolute h-0.5 w-3.5 bg-current" />
+                              <span
+                                className={`absolute h-3.5 w-0.5 bg-current transition-transform duration-200 ${
+                                  isOpen ? 'scale-y-0' : 'scale-y-100'
+                                }`}
+                              />
+                            </span>
+                          </button>
+                        </h3>
+
+                        <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen}>
+                          <p className="max-w-prose pb-6 pr-10 text-gray-700">{faq.answer}</p>
+                        </div>
                       </div>
                     );
                   })}
@@ -192,41 +196,29 @@ const FAQPage: React.FC = () => {
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Contact CTA */}
-      <section className="pt-8 md:pt-20 pb-20 bg-gray-50">
-        <div className="w-full px-4 sm:px-5">
-          <div className="text-center">
-            <h2 className="text-3xl font-light text-gray-800 mb-6">Still Have Questions?</h2>
-            <p className="text-xl text-gray-600 mb-8">
-              Our expert team is here to help. Get in touch for personalized answers 
-              and guidance on your prefab home project.
-            </p>
-            <div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-4">
-              <AnimatedButton
-                asLink={true}
-                href="/contact"
-                variant="yellow"
-                className="shrink-0 px-8 py-3 font-thin text-sm sm:text-base md:text-lg text-center"
-              >
+        {/* Contact CTA */}
+        <section className="border-t border-gray-200 bg-white">
+          <div className="site-container flex flex-col gap-6 py-12 md:py-16 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-light tracking-tight text-gray-900 md:text-3xl">Still Have Questions?</h2>
+              <p className="mt-3 text-gray-600">
+                Our expert team is here to help. Get in touch for personalized answers
+                and guidance on your prefab home project.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <AnimatedButton asLink href="/contact" variant="primary">
                 Contact Our Experts
               </AnimatedButton>
-              <AnimatedButton
-                asLink={true}
-                href="tel:+447495788669"
-                variant="white"
-                className="shrink-0 px-8 py-3 font-thin text-sm sm:text-base md:text-lg text-center"
-              >
+              <a href="tel:+447495788669" className="btn btn-outline tabular">
                 Call +44 7495788669
-              </AnimatedButton>
+              </a>
             </div>
           </div>
-        </div>
-      </section>
-    </div>
-    </div>
+        </section>
+      </div>
     </>
   );
 };

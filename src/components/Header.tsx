@@ -1,577 +1,315 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatedButton } from './ui/animated-button';
+import { houseRanges, modularRange, formatGBP } from '../data/ranges';
+import { focalFor } from '../data/focal';
+
+const NAV_LINKS = [
+  { label: 'Designs', to: '/designs' },
+  { label: 'Technology', to: '/technology' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Blog', to: '/blog' },
+  { label: 'Contact', to: '/contact' },
+];
+
+const RANGE_PATHS = ['/skandy-nordy', '/skandy', '/modern', '/modular', '/modern-b', '/smart', '/bungalow', '/lounge'];
+
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `relative py-2 text-[0.9375rem] font-medium transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:bg-primary after:transition-transform after:duration-300 after:ease-out-quint ${
+    isActive ? 'text-gray-900 after:scale-x-100' : 'text-gray-600 after:scale-x-0 hover:text-gray-900 hover:after:scale-x-100'
+  }`;
 
 const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileHouseTypesOpen, setMobileHouseTypesOpen] = useState(false);
-  const [isScrollingDown, setIsScrollingDown] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const [houseTypesDropdownOpen, setHouseTypesDropdownOpen] = useState(false);
-  const [hoveredHouseType, setHoveredHouseType] = useState<string | null>(null);
+  const [rangesOpen, setRangesOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const lastScrollY = useRef(0);
+  const closeTimer = useRef<number | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
-  // Close mobile menu and dropdown when location changes
+  const allRanges = [...houseRanges, modularRange];
+  const onRangePage = RANGE_PATHS.some((path) => location.pathname.startsWith(path));
+
+  // Close menus on navigation
   useEffect(() => {
     setMobileMenuOpen(false);
-    setMobileHouseTypesOpen(false);
-    setHouseTypesDropdownOpen(false);
+    setRangesOpen(false);
   }, [location.pathname]);
 
-  // Prevent body scroll when mobile menu is open
+  // Lock page scroll while the mobile menu is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     };
   }, [mobileMenuOpen]);
 
-  // Handle scroll direction for header hide/show
+  // Hide on scroll down, show on scroll up
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      
-      // Only hide/show if scrolled past a threshold (e.g., 100px)
-      if (currentScrollY > 100) {
-        if (currentScrollY > lastScrollY) {
-          // Scrolling down
-          setIsScrollingDown(true);
-        } else {
-          // Scrolling up
-          setIsScrollingDown(false);
-        }
-      } else {
-        // Always show header when near top
-        setIsScrollingDown(false);
-      }
-      
-      setLastScrollY(currentScrollY);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setHidden(y > 120 && y > lastScrollY.current);
+      lastScrollY.current = y;
     };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
+  // Escape closes whichever menu is open
+  useEffect(() => {
+    if (!rangesOpen && !mobileMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setRangesOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [rangesOpen, mobileMenuOpen]);
 
-  const handleLogoClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (location.pathname !== '/') {
-      navigate('/');
-      setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  // A tap or click outside the bar closes the house types panel
+  useEffect(() => {
+    if (!rangesOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) setRangesOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [rangesOpen]);
+
+  const openRanges = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    setRangesOpen(true);
   };
 
-  const houseTypes = [
-    { name: 'Nordy', path: '/skandy-nordy', image: '/NORDY/NORDY 35_1.2F 4K.jpg' },
-    { name: 'Skandy', path: '/skandy', image: '/SKANDY/SKANDY 120_ 1. 4K Large.jpeg' },
-    { name: 'Modern', path: '/modern', image: '/MODERN/1 2K (2) Large.jpeg' }
-  ];
-
-  const handleMobileHouseTypesToggle = () => {
-    setMobileHouseTypesOpen(!mobileHouseTypesOpen);
+  // A short delay so the pointer can travel from the trigger to the panel
+  const closeRangesSoon = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setRangesOpen(false), 140);
   };
 
-  const NavbarItem: React.FC<{ 
-    children: React.ReactNode; 
-    onClick?: () => void;
-    className?: string;
-    as?: 'button' | 'a';
-    href?: string;
-  }> = ({ children, onClick, className = '', as = 'button', href }) => {
-    const baseClass = 'inline-flex items-center gap-1 md:gap-1.5 lg:gap-2 px-0 py-2 font-thin text-gray-900 md:hover:text-primary transition-all duration-300 bg-transparent border-none cursor-pointer whitespace-nowrap';
-    
-    if (as === 'a' && href) {
-      return (
-        <Link to={href} className={`${baseClass} ${className}`}>
-          {children}
-        </Link>
-      );
-    }
-    
-    return (
-      <button onClick={onClick} className={`${baseClass} ${className}`}>
-        {children}
-      </button>
-    );
-  };
-
-  const Button: React.FC<{
-    children: React.ReactNode;
-    variant?: 'primary' | 'secondary';
-    href?: string;
-    onClick?: () => void;
-    className?: string;
-  }> = ({ children, href, variant = 'primary', onClick, className = '' }) => {
-    // Primary buttons (like Consultation) use 'primary' variant (yellow → grey on hover)
-    // Secondary buttons use 'yellow' variant (yellow → white on hover)
-    const animatedVariant = variant === 'primary' ? 'primary' : 'yellow';
-    
-    if (href) {
-      return (
-        <AnimatedButton
-          asLink={true}
-          href={href}
-          variant={animatedVariant}
-          className={className}
-        >
-          {children}
-        </AnimatedButton>
-      );
-    }
-    
-    return (
-      <AnimatedButton
-        variant={animatedVariant}
-        className={className}
-        onClick={onClick}
-      >
-        {children}
-      </AnimatedButton>
-    );
+  const handleLogoClick = (event: React.MouseEvent) => {
+    event.preventDefault();
+    if (location.pathname !== '/') navigate('/');
+    window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
   };
 
   return (
     <>
-    <header className={`fixed top-0 left-0 right-0 z-50 pt-2 sm:pt-3 transition-transform duration-300 ${
-      isScrollingDown ? '-translate-y-full' : 'translate-y-0'
-    }`}>
-      <div className="w-full px-4 sm:px-5">
-      <nav className={`bg-white rounded-xl sm:rounded-2xl shadow-lg transition-all duration-300 w-full relative group`} role="navigation" aria-label="Main navigation">
-        <div className="px-4 sm:px-5">
-          <div className="flex items-center justify-between h-14 sm:h-16 md:h-16 lg:h-20">
-            {/* Logo */}
-            <div className="flex items-center flex-shrink-0 min-w-0">
-              <Link 
-                to="/" 
-                onClick={handleLogoClick} 
-                className="flex items-center group"
-                aria-label="Prefab Homes - Go to homepage"
+      <header
+        className={`fixed inset-x-0 top-0 z-50 pt-3 transition-transform duration-300 ease-out-quint ${
+          hidden && !rangesOpen ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
+        <div className="site-container">
+          <nav
+            ref={navRef}
+            className="relative rounded-2xl bg-white shadow-lg"
+            aria-label="Main navigation"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setRangesOpen(false);
+            }}
+          >
+            <div className="flex h-16 items-center justify-between gap-6 pl-4 pr-3 sm:pl-5">
+              {/* Logo */}
+              <Link
+                to="/"
+                onClick={handleLogoClick}
+                className="flex shrink-0 items-center gap-3"
+                aria-label="Prefab Homes, go to homepage"
               >
-                <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3">
-                  <img 
-                    src="/sharp_logo_high_res.png" 
-                    alt="Prefab Homes Logo - Engineered for Efficiency" 
-                    className="h-6 w-auto sm:h-7 md:h-8 lg:h-9 flex-shrink-0"
-                    width="auto"
-                    height="auto"
-                  />
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] sm:text-xs md:text-sm font-light tracking-wide transition-colors duration-200 text-gray-900 md:group-hover:opacity-70 truncate">
-                      PREFAB HOMES
-                    </span>
-                    <span className="text-[8px] sm:text-[9px] md:text-[10px] uppercase tracking-wider sm:tracking-widest font-medium transition-colors duration-200 text-gray-900 md:group-hover:opacity-70 leading-tight">
-                      Engineered for Efficiency
-                    </span>
-                  </div>
-                </div>
+                <img src="/sharp_logo_high_res.png" alt="" className="h-9 w-9 rounded-sm" width={36} height={36} />
+                <span className="flex flex-col leading-none">
+                  <span className="text-[0.9375rem] font-bold tracking-[0.06em] text-gray-900">PREFAB HOMES</span>
+                  <span className="mt-1 hidden text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-gray-500 sm:block">
+                    Engineered for efficiency
+                  </span>
+                </span>
               </Link>
-            </div>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center flex-1 justify-center">
-              <ul className="flex items-center gap-2 md:gap-3 lg:gap-4 xl:gap-5 2xl:gap-6">
-                <li>
-                  <NavbarItem as="a" href="/" className="text-gray-900 text-[10px] md:text-xs lg:text-sm xl:text-base">
-                    Home
-                  </NavbarItem>
-                </li>
-                <li>
-                  <NavbarItem as="a" href="/technology" className="text-gray-900 text-[10px] md:text-xs lg:text-sm xl:text-base">
-                    Technology
-                  </NavbarItem>
-                </li>
-                <li>
-                  <NavbarItem as="a" href="/designs" className="text-gray-900 text-[10px] md:text-xs lg:text-sm xl:text-base">
-                    Designs
-                  </NavbarItem>
-                </li>
-                <li 
-                  className="group"
-                  onMouseEnter={() => setHouseTypesDropdownOpen(true)}
-                  onMouseLeave={() => setHouseTypesDropdownOpen(false)}
-                >
-                  <NavbarItem className="text-gray-900 text-[10px] md:text-xs lg:text-sm xl:text-base">
+              {/* Desktop navigation */}
+              <ul className="hidden items-center gap-7 lg:flex xl:gap-9">
+                <li onMouseEnter={openRanges} onMouseLeave={closeRangesSoon}>
+                  <button
+                    type="button"
+                    onClick={openRanges}
+                    aria-expanded={rangesOpen}
+                    aria-controls="house-types-menu"
+                    className={`${navLinkClass({ isActive: onRangePage || rangesOpen })} inline-flex items-center gap-1.5`}
+                  >
                     House Types
-                    <svg className="w-3 h-3 md:w-3.5 md:h-3.5 lg:w-4 lg:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    <svg
+                      className={`h-3.5 w-3.5 transition-transform duration-300 ${rangesOpen ? 'rotate-180' : ''}`}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                     </svg>
-                  </NavbarItem>
+                  </button>
                 </li>
-                <li>
-                  <NavbarItem as="a" href="/gallery" className="text-gray-900 text-[10px] md:text-xs lg:text-sm xl:text-base">
-                    Gallery
-                  </NavbarItem>
-                </li>
-                <li>
-                  <NavbarItem as="a" href="/contact" className="text-gray-900 text-[10px] md:text-xs lg:text-sm xl:text-base">
-                    Contact
-                  </NavbarItem>
-                </li>
-                <li>
-                  <NavbarItem as="a" href="/blog" className="text-gray-900 text-[10px] md:text-xs lg:text-sm xl:text-base">
-                    Blog
-                  </NavbarItem>
-                </li>
+                {NAV_LINKS.map((link) => (
+                  <li key={link.to}>
+                    <NavLink to={link.to} className={navLinkClass}>
+                      {link.label}
+                    </NavLink>
+                  </li>
+                ))}
               </ul>
+
+              <div className="flex items-center gap-2">
+                <AnimatedButton asLink href="/contact" variant="primary" size="sm" className="hidden sm:inline-flex">
+                  Schedule Consultation
+                </AnimatedButton>
+
+                {/* Mobile menu button */}
+                <button
+                  type="button"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-900 transition-colors hover:bg-gray-100 lg:hidden"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Open menu"
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-menu"
+                >
+                  <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+                    <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
-            {/* Desktop Action Buttons */}
-            <div className="hidden md:flex items-center gap-1.5 md:gap-2 lg:gap-2 xl:gap-3">
-              <Button variant="primary" href="/contact" className="text-[9px] md:text-[10px] lg:text-xs xl:text-sm px-2 md:px-3 lg:px-4 py-1.5 md:py-2 lg:py-2 xl:py-2.5 whitespace-nowrap">
-                <span className="hidden xl:inline">Schedule Consultation</span>
-                <span className="xl:hidden">Consultation</span>
-              </Button>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button 
-              className="md:hidden flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 text-xs sm:text-sm font-thin text-gray-900 active:opacity-70 transition-opacity bg-transparent border-none cursor-pointer min-h-[44px] min-w-[44px]"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-menu"
-              style={{ touchAction: 'manipulation' }}
+            {/* House types panel */}
+            <div
+              id="house-types-menu"
+              onMouseEnter={openRanges}
+              onMouseLeave={closeRangesSoon}
+              className={`absolute inset-x-0 top-full hidden pt-2 transition-all duration-200 ease-out-quint lg:block ${
+                rangesOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0'
+              }`}
             >
-              <span className="hidden sm:inline">Menu</span>
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
+              <div className="rounded-2xl bg-white p-5 shadow-2xl">
+                <ul className="grid grid-cols-4 gap-5">
+                  {allRanges.map((range) => (
+                    <li key={range.name}>
+                      <Link to={range.path} className="group block" tabIndex={rangesOpen ? 0 : -1}>
+                        <div className="aspect-[3/2] overflow-hidden rounded-xl bg-gray-100">
+                          <img
+                            src={range.image}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.04]"
+                            style={{ objectPosition: focalFor(range.image) }}
+                          />
+                        </div>
+                        <div className="mt-3 flex items-baseline justify-between gap-3">
+                          <span className="text-base font-semibold text-gray-900">{range.name}</span>
+                          {range.from !== null && (
+                            <span className="tabular text-sm text-gray-500">From {formatGBP(range.from)}</span>
+                          )}
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-5 flex items-center justify-between border-t border-gray-200 pt-4">
+                  <p className="text-sm text-gray-600">Not sure which range fits? We can help you choose.</p>
+                  <Link to="/designs" className="link-arrow text-sm" tabIndex={rangesOpen ? 0 : -1}>
+                    Browse all designs
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      {/* Mobile menu */}
+      <div
+        id="mobile-menu"
+        className={`fixed inset-0 z-[100] transition-[visibility] duration-0 lg:hidden ${
+          mobileMenuOpen ? 'pointer-events-auto visible delay-0' : 'pointer-events-none invisible delay-300'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div
+          className={`absolute inset-0 bg-gray-950/50 transition-opacity duration-300 ${mobileMenuOpen ? 'opacity-100' : 'opacity-0'}`}
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <div
+          className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white transition-transform duration-300 ease-out-quint ${
+            mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          <div className="flex h-[4.75rem] shrink-0 items-center justify-between border-b border-gray-200 px-5">
+            <span className="text-[0.9375rem] font-bold tracking-[0.06em] text-gray-900">PREFAB HOMES</span>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-900 transition-colors hover:bg-gray-100"
+              aria-label="Close menu"
+              tabIndex={mobileMenuOpen ? 0 : -1}
+            >
+              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+                <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
               </svg>
             </button>
           </div>
-        </div>
-        
-        {/* Dropdown Menu - Positioned relative to nav, full width, centered */}
-        <div 
-          className={`absolute top-full left-0 right-0 mt-2 w-full bg-white shadow-2xl transition-all duration-200 rounded-2xl z-50 p-4 lg:p-6 ${
-            houseTypesDropdownOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
-          }`}
-          onMouseEnter={() => setHouseTypesDropdownOpen(true)}
-          onMouseLeave={() => setHouseTypesDropdownOpen(false)}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] lg:grid-cols-[240px_1fr] xl:grid-cols-[280px_1fr] 2xl:grid-cols-[320px_1fr] gap-4 md:gap-5 lg:gap-6 xl:gap-8">
-            <div className="flex flex-col">
-              <h3 className="text-xs sm:text-sm md:text-base font-thin text-gray-900 mb-3 md:mb-4">House Types</h3>
-              <ul className="space-y-1.5 md:space-y-2 flex-1">
-                {houseTypes.map((type) => {
-                  const isComingSoon = false;
-                  
-                  if (isComingSoon) {
-                    return (
-                      <li key={type.name}>
-                        <div
-                          onClick={(e) => e.preventDefault()}
-                          className="block px-3 md:px-4 py-2 md:py-2.5 text-xs sm:text-sm md:text-base transition-colors duration-200 rounded-lg text-gray-900 opacity-60 cursor-not-allowed"
-                        >
-                          {type.name} <span className="text-[10px] md:text-xs text-primary">(Coming Soon)</span>
-                        </div>
-                      </li>
-                    );
-                  }
-                  
-                  return (
-                    <li key={type.name}>
-                      <Link
-                        to={type.path}
-                        className={`block px-3 md:px-4 py-2 md:py-2.5 text-xs sm:text-sm md:text-base transition-colors duration-200 rounded-lg ${
-                          hoveredHouseType === type.name
-                            ? 'bg-primary text-white'
-                            : 'text-gray-900 md:hover:bg-primary md:hover:text-white'
-                        }`}
-                        onMouseEnter={() => {
-                          if (window.matchMedia("(hover: hover)").matches) {
-                            setHoveredHouseType(type.name);
-                          }
-                        }}
-                        onMouseLeave={() => {
-                          if (window.matchMedia("(hover: hover)").matches) {
-                            setHoveredHouseType(null);
-                          }
-                        }}
-                      >
-                        {type.name}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="mt-4 md:mt-5 pt-4 md:pt-5 border-t-2 border-gray-300">
-                <Link
-                  to="/modular"
-                  onMouseEnter={() => setHoveredHouseType('Modular')}
-                  onMouseLeave={() => setHoveredHouseType(null)}
-                  className={`block px-3 md:px-4 py-2.5 md:py-3 text-sm md:text-base font-thin transition-all duration-200 rounded-lg text-center ${
-                    hoveredHouseType === 'Modular'
-                      ? 'bg-primary text-black shadow-xl'
-                      : 'bg-primary text-black shadow-lg md:hover:shadow-xl'
-                  }`}
-                >
-                  Modular Home
-                </Link>
-              </div>
-            </div>
-            <div className="flex items-stretch min-h-0">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6 w-full h-full min-h-[200px] [grid-auto-rows:minmax(200px,1fr)]">
-                {[...houseTypes, { name: 'Modular', path: '/modular', image: '/MODULAR/x23/snapedit_1697572431807 Large.jpeg' }].map((type) => {
-                  const isComingSoon = false;
-                  
-                  const content = (
-                    <div
-                      className={`group relative overflow-hidden rounded-lg shadow-md transition-all duration-200 min-h-[200px] h-full ${
-                        isComingSoon ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
-                      } ${
-                        hoveredHouseType === type.name && !isComingSoon
-                          ? 'shadow-xl ring-2 ring-primary md:scale-105'
-                          : 'md:hover:shadow-lg'
-                      }`}
-                      onMouseEnter={() => {
-                        if (window.matchMedia("(hover: hover)").matches && !isComingSoon) {
-                          setHoveredHouseType(type.name);
-                        }
-                      }}
-                      onMouseLeave={() => {
-                        if (window.matchMedia("(hover: hover)").matches) {
-                          setHoveredHouseType(null);
-                        }
-                      }}
-                    >
-                      <img 
-                        src={type.image} 
-                        alt={type.name}
-                        className={`w-full h-full object-cover transition-transform duration-300 ${
-                          isComingSoon ? '' : 'md:group-hover:scale-110'
-                        }`}
+
+          <div className="flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
+            <p className="eyebrow mb-3">House types</p>
+            <ul className="grid grid-cols-2 gap-3">
+              {allRanges.map((range) => (
+                <li key={range.name}>
+                  <Link to={range.path} className="block" tabIndex={mobileMenuOpen ? 0 : -1}>
+                    <div className="aspect-[3/2] overflow-hidden rounded-xl bg-gray-100">
+                      <img
+                        src={range.image}
+                        alt=""
                         loading="lazy"
+                        className="h-full w-full object-cover"
+                        style={{ objectPosition: focalFor(range.image) }}
                       />
-                      {/* Tint overlay for coming soon */}
-                      {isComingSoon && (
-                        <div className="absolute inset-0 bg-black/40 z-10"></div>
-                      )}
-                      {/* Category Badge */}
-                      <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 md:top-3 md:left-3 z-10">
-                        <div className="bg-primary text-white py-1 px-2 sm:py-1.5 sm:px-2.5 md:px-3 text-[9px] sm:text-[10px] md:text-xs font-thin rounded-lg whitespace-nowrap">
-                          {type.name.toUpperCase()}
-                        </div>
-                      </div>
-                      {/* Coming Soon Badge */}
-                      {isComingSoon && (
-                        <div className="absolute inset-0 flex items-center justify-center z-20">
-                          <div className="bg-white/95 text-gray-900 py-2 px-4 sm:py-2.5 sm:px-5 md:py-3 md:px-6 text-xs sm:text-sm md:text-base font-thin rounded-lg shadow-lg">
-                            Coming Soon
-                          </div>
-                        </div>
-                      )}
                     </div>
-                  );
+                    <span className="mt-2 block text-base font-semibold text-gray-900">{range.name}</span>
+                    {range.from !== null && <span className="tabular block text-sm text-gray-500">From {formatGBP(range.from)}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
-                  if (isComingSoon) {
-                    return (
-                      <div key={type.name} onClick={(e) => e.preventDefault()}>
-                        {content}
-                      </div>
-                    );
-                  }
+            <ul className="mt-8 border-t border-gray-200">
+              {[{ label: 'Home', to: '/' }, ...NAV_LINKS, { label: 'About', to: '/about' }, { label: 'FAQ', to: '/faq' }].map((link) => (
+                <li key={link.to} className="border-b border-gray-200">
+                  <Link
+                    to={link.to}
+                    className="flex items-center justify-between py-4 text-lg font-medium text-gray-900"
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                  >
+                    {link.label}
+                    <span aria-hidden="true" className="text-gray-400">
+                      &rarr;
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-                  return (
-                    <Link
-                      key={type.name}
-                      to={type.path}
-                    >
-                      {content}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
+          <div className="shrink-0 border-t border-gray-200 p-5">
+            <AnimatedButton asLink href="/contact" variant="primary" size="lg" className="w-full">
+              Schedule Consultation
+            </AnimatedButton>
           </div>
         </div>
-      </nav>
       </div>
-    </header>
-    
-    {/* Mobile Menu - Outside header to prevent clipping */}
-    <div 
-      id="mobile-menu"
-      className={`fixed inset-0 z-[100] md:hidden transition-opacity duration-300 ${
-        mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-      }`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="mobile-menu-title"
-      aria-hidden={!mobileMenuOpen}
-    >
-        {/* Backdrop */}
-        <div 
-          className="absolute inset-0 bg-black/50 transition-opacity duration-300" 
-          onClick={() => setMobileMenuOpen(false)}
-        ></div>
-        
-        {/* Menu Panel */}
-        <div className={`absolute right-0 top-0 bottom-0 w-full bg-white shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${
-          mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}>
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 sticky top-0 bg-white z-10">
-              <h2 id="mobile-menu-title" className="text-base font-thin text-gray-900">Menu</h2>
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-2 text-gray-900 rounded-lg active:bg-gray-100 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-                aria-label="Close menu"
-              >
-                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Navigation */}
-            <nav className="px-4 py-4">
-              <ul className="space-y-2">
-                <li>
-                  <Link
-                    to="/"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block w-full px-4 py-3 text-base font-thin text-gray-900 rounded-lg active:bg-gray-100 transition-colors"
-                  >
-                    Home
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/technology"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block w-full px-4 py-3 text-base font-thin text-gray-900 rounded-lg active:bg-gray-100 transition-colors"
-                  >
-                    Technology
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/designs"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block w-full px-4 py-3 text-base font-thin text-gray-900 rounded-lg active:bg-gray-100 transition-colors"
-                  >
-                    Designs
-                  </Link>
-                </li>
-                <li>
-                  <button
-                    onClick={handleMobileHouseTypesToggle}
-                    className="flex items-center justify-between w-full px-4 py-3 text-base font-thin text-gray-900 rounded-lg active:bg-gray-100 transition-colors"
-                  >
-                    <span>House Types</span>
-                    <svg 
-                      className={`w-5 h-5 transition-transform duration-200 ${mobileHouseTypesOpen ? 'rotate-90' : ''}`}
-                      viewBox="0 0 24 24" 
-                      fill="none" 
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                  <div 
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                      mobileHouseTypesOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
-                    }`}
-                  >
-                    <ul className="mt-2 space-y-1">
-                      {houseTypes.map((type) => {
-                        const isComingSoon = false;
-                        
-                        if (isComingSoon) {
-                          return (
-                            <li key={type.name}>
-                              <div
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                }}
-                                className="block w-full px-4 py-2.5 text-sm text-gray-700 rounded-lg opacity-60 relative"
-                              >
-                                <span>{type.name}</span>
-                                <span className="ml-2 text-xs text-primary font-thin">(Coming Soon)</span>
-                              </div>
-                            </li>
-                          );
-                        }
-                        
-                        return (
-                          <li key={type.name}>
-                            <Link
-                              to={type.path}
-                              onClick={() => {
-                                setMobileMenuOpen(false);
-                                setMobileHouseTypesOpen(false);
-                              }}
-                              className="block w-full px-4 py-2.5 text-sm text-gray-700 rounded-lg active:bg-gray-100 transition-colors"
-                            >
-                              {type.name}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <div className="mt-3 pt-3 border-t-2 border-gray-300">
-                      <Link
-                        to="/modular"
-                        onClick={() => {
-                          setMobileMenuOpen(false);
-                          setMobileHouseTypesOpen(false);
-                        }}
-                        className="block w-full px-4 py-3 text-sm font-thin bg-primary text-black rounded-lg relative text-center shadow-lg"
-                      >
-                        <span>Modular Home</span>
-                      </Link>
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <Link
-                    to="/gallery"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block w-full px-4 py-3 text-base font-thin text-gray-900 rounded-lg active:bg-gray-100 transition-colors"
-                  >
-                    Gallery
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/contact"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block w-full px-4 py-3 text-base font-thin text-gray-900 rounded-lg active:bg-gray-100 transition-colors"
-                  >
-                    Contact
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/blog"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block w-full px-4 py-3 text-base font-thin text-gray-900 rounded-lg active:bg-gray-100 transition-colors"
-                  >
-                    Blog
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-
-            {/* CTA Button - full width to match nav links */}
-            <div className="px-4 pb-6 pt-4 border-t border-gray-200">
-              <Button 
-                variant="primary" 
-                href="/contact" 
-                className="block w-full text-base px-4 py-3 text-center"
-              >
-                Schedule Consultation
-              </Button>
-            </div>
-          </div>
-        </div>
     </>
   );
 };

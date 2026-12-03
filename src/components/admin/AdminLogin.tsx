@@ -25,7 +25,7 @@ export function AdminLogin({ className }: AdminLoginProps) {
   };
 
   return (
-    <div className={cn('w-full px-4 sm:px-5 py-8', className)}>
+    <div className={cn('site-container py-8', className)}>
       <h1 className="text-xl font-heading font-light text-gray-900 mb-2">Admin</h1>
       <p className="text-sm text-gray-600 mb-6">Enter password to continue.</p>
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -48,7 +48,7 @@ export function AdminLogin({ className }: AdminLoginProps) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-primary text-black px-4 py-3 rounded-lg font-thin hover:bg-primary/90 transition-colors disabled:opacity-50 touch-manipulation"
+          className="w-full bg-primary text-black px-4 py-3 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 touch-manipulation"
         >
           Log in
         </button>

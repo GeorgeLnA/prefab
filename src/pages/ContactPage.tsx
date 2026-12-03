@@ -5,6 +5,7 @@ import { insertContact } from '../lib/submission-insert';
 import { houseData } from '../data/houses';
 import SEO from '../components/SEO';
 import { buildKeywords } from '../data/seo-keywords';
+import PageHero from '../components/PageHero';
 
 const ContactPage: React.FC = () => {
   const navigate = useNavigate();
@@ -49,6 +50,20 @@ const ContactPage: React.FC = () => {
     }
   };
 
+  const chevron = (
+    <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
+      <svg className="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+      </svg>
+    </div>
+  );
+
+  const nextSteps = [
+    { title: 'Initial Consultation', text: "We'll discuss your vision, requirements, and timeline" },
+    { title: 'Design & Quote', text: 'Custom design proposal with detailed pricing' },
+    { title: 'Project Start', text: 'Begin manufacturing and site preparation' },
+  ];
+
   return (
     <>
       <SEO
@@ -58,40 +73,27 @@ const ContactPage: React.FC = () => {
         keywords={buildKeywords('contact prefab homes, prefab home quote UK, consultation Oxford London, request quote prefabricated house, Prefab Homes contact', { includeServices: true })}
       />
       <div>
-      <section 
-        className="py-32 bg-gray-900 relative overflow-hidden"
-        style={{ width: '100vw', marginLeft: '50%', transform: 'translateX(-50%)', maxWidth: 'none' }}
-      >
-        <div className="w-full px-4 sm:px-5 relative">
-          <div className="text-center">
-            <div className="text-primary text-sm uppercase tracking-wider mb-4 font-body font-medium">GET IN TOUCH</div>
-            <h1 className="text-5xl md:text-6xl font-heading font-light text-white mb-6 leading-tight">
-              Let's Build Your Dream Home
-            </h1>
-            <p className="text-xl text-white leading-relaxed font-body font-normal">
-              Ready to start your prefab home journey? Our expert team is here to guide you 
-              through every step of the process.
-            </p>
-          </div>
-        </div>
-      </section>
+        <PageHero
+          eyebrow="Get in touch"
+          title="Let's Build Your Dream Home"
+          lead="Ready to start your prefab home journey? Our expert team is here to guide you through every step of the process."
+        />
 
-      {/* Contact Form & Info Section */}
-      <section className="pt-8 md:pt-20 pb-20 bg-white">
-        <div className="w-full px-4 sm:px-5">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-            {/* Contact Form */}
-            <div>
-              <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg" data-contact-form-card>
-                <h2 className="text-2xl sm:text-3xl font-heading font-thin text-gray-800 mb-3 sm:mb-4">Start Your Project</h2>
-                <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8 font-body font-normal leading-relaxed">
+        {/* Contact Form & Info Section */}
+        <section className="bg-white">
+          <div className="site-container section">
+            <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-20">
+              {/* Contact Form */}
+              <div className="min-w-0" data-contact-form-card>
+                <h2 className="title-section text-gray-900">Start Your Project</h2>
+                <p className="mt-4 max-w-prose text-gray-600">
                   Fill out the form below and we&apos;ll get back to you within 24 hours to discuss your project.
                 </p>
 
-                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <form onSubmit={handleSubmit} className="mt-10 space-y-6">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                      <label htmlFor="name" className="field-label">
                         Full Name *
                       </label>
                       <input
@@ -99,14 +101,15 @@ const ContactPage: React.FC = () => {
                         id="name"
                         name="name"
                         required
+                        autoComplete="name"
                         value={formData.name}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base"
+                        className="field"
                         placeholder="Your full name"
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                      <label htmlFor="email" className="field-label">
                         Email Address *
                       </label>
                       <input
@@ -114,31 +117,33 @@ const ContactPage: React.FC = () => {
                         id="email"
                         name="email"
                         required
+                        autoComplete="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base"
+                        className="field"
                         placeholder="your@email.com"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="phone" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                      <label htmlFor="phone" className="field-label">
                         Phone Number
                       </label>
                       <input
                         type="tel"
                         id="phone"
                         name="phone"
+                        autoComplete="tel"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base"
+                        className="field"
                         placeholder="+44 123 456 7890"
                       />
                     </div>
                     <div>
-                      <label htmlFor="budget" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                      <label htmlFor="budget" className="field-label">
                         Budget Range
                       </label>
                       <div className="relative">
@@ -147,7 +152,7 @@ const ContactPage: React.FC = () => {
                           name="budget"
                           value={formData.budget}
                           onChange={handleInputChange}
-                          className="w-full pl-4 pr-10 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base bg-white appearance-none"
+                          className="field appearance-none pr-12"
                         >
                           <option value="">Select budget range</option>
                           <option value="100k-less">£100,000 or less</option>
@@ -157,17 +162,13 @@ const ContactPage: React.FC = () => {
                           <option value="400-500k">£400,000 - £500,000</option>
                           <option value="500k+">£500,000+</option>
                         </select>
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </div>
+                        {chevron}
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="projectType" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                    <label htmlFor="projectType" className="field-label">
                       House that caught your eye
                     </label>
                     <div className="relative">
@@ -176,7 +177,7 @@ const ContactPage: React.FC = () => {
                         name="projectType"
                         value={formData.projectType}
                         onChange={handleInputChange}
-                        className="w-full pl-4 pr-10 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base bg-white appearance-none"
+                        className="field appearance-none pr-12"
                       >
                         <option value="">Select a house model</option>
                         <option value="Custom Design">Custom Design</option>
@@ -202,16 +203,12 @@ const ContactPage: React.FC = () => {
                         </optgroup>
                         <option value="Not sure">Not sure</option>
                       </select>
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </div>
+                      {chevron}
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                    <label htmlFor="message" className="field-label">
                       Project Details
                     </label>
                     <textarea
@@ -220,110 +217,97 @@ const ContactPage: React.FC = () => {
                       rows={5}
                       value={formData.message}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base resize-none"
+                      className="field resize-none"
                       placeholder="Tell us about your project, timeline, location, and any specific requirements..."
                     ></textarea>
                   </div>
 
-                  {submitError && <p className="text-red-600 text-sm">{submitError}</p>}
+                  {submitError && (
+                    <p role="alert" className="text-sm font-medium text-red-600">
+                      {submitError}
+                    </p>
+                  )}
 
                   <AnimatedButton
                     type="submit"
                     variant="yellowOnWhite"
-                    className="w-full px-6 sm:px-8 py-3 sm:py-4 font-thin text-sm sm:text-base disabled:opacity-50"
+                    size="lg"
+                    className="w-full"
                     disabled={submitting}
                   >
                     {submitting ? 'Sending…' : 'Send Message'}
                   </AnimatedButton>
                 </form>
               </div>
-            </div>
 
-            {/* Contact Information */}
-            <div className="space-y-8">
-              {/* Phone */}
-              <div className="bg-white p-8 rounded-lg">
-                <div className="flex items-start">
-                  <div className="bg-primary/10 p-3 rounded-lg mr-6">
-                    <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
+              {/* Contact Information */}
+              <aside className="min-w-0 lg:pt-2">
+                <div className="border-t border-gray-200">
+                  {/* Phone */}
+                  <div className="flex items-start gap-5 border-b border-gray-200 py-7">
+                    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-gray-900 text-primary">
+                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="eyebrow mb-1.5">Call Us</h3>
+                      <div>
+                        <a
+                          href="tel:+447495788669"
+                          className="tabular text-lg font-semibold text-gray-900 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-gray-900"
+                        >
+                          +44 7495788669
+                        </a>
+                        <p className="mt-2 text-sm text-gray-600">Monday - Friday: 8:00 AM - 6:00 PM</p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-xl font-light text-gray-800 mb-2 font-heading">Call Us</h3>
-                    <p className="text-gray-900 mb-2 font-body font-normal">
-                      <a href="tel:+447495788669" className="text-primary hover:text-primary-hover transition-colors">
-                        +44 7495788669
-                      </a>
-                    </p>
-                    <p className="text-sm text-gray-900 font-body font-medium">
-                      Monday - Friday: 8:00 AM - 6:00 PM
-                    </p>
-                  </div>
-                </div>
-              </div>
 
-              {/* Email */}
-              <div className="bg-white p-8 rounded-lg">
-                <div className="flex items-start">
-                  <div className="bg-primary/10 p-3 rounded-lg mr-6">
-                    <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-light text-gray-800 mb-2 font-heading">Email Us</h3>
-                    <p className="text-gray-900 mb-2 font-body font-normal">
-                      <a href="mailto:prefabhomes.uk@gmail.com" className="text-primary hover:text-primary-hover transition-colors">
-                        prefabhomes.uk@gmail.com
-                      </a>
-                    </p>
-                    <p className="text-sm text-gray-900 font-body font-medium">
-                      We respond within 24 hours
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Process Timeline */}
-              <div className="bg-primary/5 p-8 rounded-lg">
-                <h3 className="text-xl font-light text-gray-800 mb-6 font-heading">What Happens Next?</h3>
-                <div className="space-y-4">
-                  <div className="flex items-start">
-                    <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 mt-1 flex-shrink-0">
-                      <span className="text-sm font-bold">1</span>
+                  {/* Email */}
+                  <div className="flex items-start gap-5 border-b border-gray-200 py-7">
+                    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-gray-900 text-primary">
+                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
                     </div>
-                    <div>
-                      <h4 className="font-light text-gray-800 font-heading">Initial Consultation</h4>
-                      <p className="text-gray-900 text-sm font-body font-normal">We'll discuss your vision, requirements, and timeline</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 mt-1 flex-shrink-0">
-                      <span className="text-sm font-bold">2</span>
-                    </div>
-                    <div>
-                      <h4 className="font-light text-gray-800 font-heading">Design & Quote</h4>
-                      <p className="text-gray-900 text-sm font-body font-normal">Custom design proposal with detailed pricing</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 mt-1 flex-shrink-0">
-                      <span className="text-sm font-bold">3</span>
-                    </div>
-                    <div>
-                      <h4 className="font-light text-gray-800 font-heading">Project Start</h4>
-                      <p className="text-gray-900 text-sm font-body font-normal">Begin manufacturing and site preparation</p>
+                    <div className="min-w-0">
+                      <h3 className="eyebrow mb-1.5">Email Us</h3>
+                      <div>
+                        <a
+                          href="mailto:prefabhomes.uk@gmail.com"
+                          className="break-words text-lg font-semibold text-gray-900 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-gray-900"
+                        >
+                          prefabhomes.uk@gmail.com
+                        </a>
+                        <p className="mt-2 text-sm text-gray-600">We respond within 24 hours</p>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+
+                {/* Process Timeline */}
+                <div className="mt-12">
+                  <h3 className="title-card text-gray-900">What Happens Next?</h3>
+                  <ol className="mt-5 border-b border-gray-200">
+                    {nextSteps.map((step, index) => (
+                      <li key={step.title} className="grid grid-cols-[2.75rem_1fr] gap-x-5 border-t border-gray-200 py-5">
+                        <span className="tabular flex h-11 w-11 items-center justify-center rounded-lg bg-gray-900 text-sm font-semibold text-primary">
+                          0{index + 1}
+                        </span>
+                        <div>
+                          <h4 className="text-base font-semibold text-gray-900">{step.title}</h4>
+                          <p className="mt-1 text-[0.9375rem] text-gray-600">{step.text}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </aside>
             </div>
           </div>
-        </div>
-      </section>
-
-    </div>
+        </section>
+      </div>
     </>
   );
 };

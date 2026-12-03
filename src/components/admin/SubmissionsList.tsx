@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { Submission, SubmissionUpdate } from '../../types/submissions';
 import { useSubmissions } from '../../hooks/useSubmissions';
 import { EditSubmissionModal } from './EditSubmissionModal';
@@ -22,6 +22,7 @@ function FormTypeBadge({ formType }: { formType: string }) {
     design_request: 'bg-amber-100 text-amber-800',
     quote: 'bg-green-100 text-green-800',
     floor_plan: 'bg-purple-100 text-purple-800',
+    review: 'bg-primary text-gray-900',
   };
   const c = colors[formType] ?? 'bg-gray-100 text-gray-800';
   return (
@@ -77,7 +78,7 @@ export function SubmissionsList() {
         <button
           type="button"
           onClick={refetch}
-          className="px-4 py-2 bg-primary text-black rounded-lg text-sm font-thin hover:bg-primary/90 touch-manipulation"
+          className="px-4 py-2 bg-primary text-black rounded-lg text-sm hover:bg-primary/90 touch-manipulation"
         >
           Retry
         </button>
@@ -107,7 +108,7 @@ export function SubmissionsList() {
                 <p className="font-medium text-gray-900 truncate">{s.name}</p>
                 <p className="text-xs text-gray-500 truncate">{s.email}</p>
               </div>
-              <FormTypeBadge formType={s.form_type} />
+              <FormTypeBadge formType={s.context === 'review' ? 'review' : s.form_type} />
             </div>
             {s.phone && (
               <p className="text-xs text-gray-600 mb-1 truncate">{s.phone}</p>
@@ -120,7 +121,7 @@ export function SubmissionsList() {
               <button
                 type="button"
                 onClick={() => setEditing(s)}
-                className="flex-1 px-3 py-2 bg-primary text-black rounded-lg text-xs font-thin hover:bg-primary/90 touch-manipulation"
+                className="flex-1 px-3 py-2 bg-primary text-black rounded-lg text-xs hover:bg-primary/90 touch-manipulation"
               >
                 Edit
               </button>
@@ -128,7 +129,7 @@ export function SubmissionsList() {
                 type="button"
                 onClick={() => handleDelete(s)}
                 disabled={deleting === s.id}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-xs font-thin text-gray-700 hover:bg-gray-50 disabled:opacity-50 touch-manipulation"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50 touch-manipulation"
               >
                 {deleting === s.id ? '…' : 'Delete'}
               </button>
@@ -158,7 +159,7 @@ export function SubmissionsList() {
                   {formatDate(s.created_at)}
                 </td>
                 <td className="py-2 px-3">
-                  <FormTypeBadge formType={s.form_type} />
+                  <FormTypeBadge formType={s.context === 'review' ? 'review' : s.form_type} />
                 </td>
                 <td className="py-2 px-3 font-medium text-gray-900">{s.name}</td>
                 <td className="py-2 px-3 text-gray-700 truncate max-w-[140px]">
@@ -172,7 +173,7 @@ export function SubmissionsList() {
                   <button
                     type="button"
                     onClick={() => setEditing(s)}
-                    className="mr-2 px-3 py-1.5 bg-primary text-black rounded text-xs font-thin hover:bg-primary/90 touch-manipulation"
+                    className="mr-2 px-3 py-1.5 bg-primary text-black rounded text-xs hover:bg-primary/90 touch-manipulation"
                   >
                     Edit
                   </button>
@@ -180,7 +181,7 @@ export function SubmissionsList() {
                     type="button"
                     onClick={() => handleDelete(s)}
                     disabled={deleting === s.id}
-                    className="px-3 py-1.5 border border-gray-300 rounded text-xs font-thin text-gray-700 hover:bg-gray-50 disabled:opacity-50 touch-manipulation"
+                    className="px-3 py-1.5 border border-gray-300 rounded text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50 touch-manipulation"
                   >
                     {deleting === s.id ? '…' : 'Delete'}
                   </button>

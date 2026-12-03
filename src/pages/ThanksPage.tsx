@@ -3,6 +3,13 @@ import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { buildKeywords } from '../data/seo-keywords';
 import { AnimatedButton } from '../components/ui/animated-button';
+import PageHero from '../components/PageHero';
+
+const nextSteps = [
+  { title: 'Initial Consultation', text: "We'll discuss your vision, requirements, and timeline" },
+  { title: 'Design & Quote', text: 'Custom design proposal with detailed pricing' },
+  { title: 'Project Start', text: 'Begin manufacturing and site preparation' },
+];
 
 const ThanksPage: React.FC = () => {
   return (
@@ -14,43 +21,55 @@ const ThanksPage: React.FC = () => {
         keywords={buildKeywords('thank you prefab homes, enquiry received', { includeServices: true })}
       />
       <div>
-        <section
-          className="py-32 bg-gray-900 relative overflow-hidden"
-          style={{ width: '100vw', marginLeft: '50%', transform: 'translateX(-50%)', maxWidth: 'none' }}
+        <PageHero
+          eyebrow="Thank you"
+          title={<>We&apos;ve Received Your Message</>}
+          lead="Our team will get back to you within 24 hours. In the meantime, feel free to explore our designs or contact us if you have any urgent questions."
         >
-          <div className="w-full px-4 sm:px-5 relative">
-            <div className="text-center">
-              <div className="text-primary text-sm uppercase tracking-wider mb-4 font-body font-medium">
-                THANK YOU
-              </div>
-              <h1 className="text-5xl md:text-6xl font-heading font-light text-white mb-6 leading-tight">
-                We&apos;ve Received Your Message
-              </h1>
-              <p className="text-xl text-white leading-relaxed font-body font-normal max-w-2xl mx-auto">
-                Our team will get back to you within 24 hours. In the meantime, feel free to explore
-                our designs or contact us if you have any urgent questions.
-              </p>
-            </div>
-          </div>
-        </section>
+          <AnimatedButton asLink={true} href="/designs" variant="yellow" size="lg">
+            Explore Our Designs
+          </AnimatedButton>
+        </PageHero>
 
-        <section className="pt-12 md:pt-20 pb-20 bg-white">
-          <div className="w-full px-4 sm:px-5">
-            <div className="max-w-2xl mx-auto text-center space-y-8">
-              <p className="text-gray-600 font-body font-normal">
-                Thanks for your interest in Prefab Homes. We&apos;ll be in touch soon.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link to="/">
-                  <AnimatedButton variant="yellowOnWhite" className="px-6 sm:px-8 py-3 sm:py-4 font-thin">
-                    Back to Home
-                  </AnimatedButton>
-                </Link>
-                <Link to="/contact">
-                  <AnimatedButton variant="greyToYellow" className="px-6 sm:px-8 py-3 sm:py-4 font-thin">
-                    Contact Again
-                  </AnimatedButton>
-                </Link>
+        <section className="bg-white">
+          <div className="site-container section">
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+              <div>
+                <p className="eyebrow mb-3">What happens next</p>
+                <h2 className="title-section text-gray-900">Thanks for your interest in Prefab Homes</h2>
+                <p className="mt-4 text-gray-600">We&apos;ll be in touch soon.</p>
+              </div>
+              <div className="min-w-0">
+                <ol className="border-b border-gray-200">
+                  {nextSteps.map((step, index) => (
+                    <li key={step.title} className="grid grid-cols-[2.75rem_1fr] gap-x-5 border-t border-gray-200 py-6">
+                      <span className="tabular flex h-11 w-11 items-center justify-center rounded-lg bg-gray-900 text-sm font-semibold text-primary">
+                        0{index + 1}
+                      </span>
+                      <div>
+                        <h3 className="title-card text-gray-900">{step.title}</h3>
+                        <p className="mt-1.5 text-gray-600">{step.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-8 text-gray-600">
+                  Need to add something?{' '}
+                  <Link
+                    to="/contact"
+                    className="font-semibold text-gray-900 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-gray-900"
+                  >
+                    Contact us again
+                  </Link>{' '}
+                  or go{' '}
+                  <Link
+                    to="/"
+                    className="font-semibold text-gray-900 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-gray-900"
+                  >
+                    back to home
+                  </Link>
+                  .
+                </p>
               </div>
             </div>
           </div>
