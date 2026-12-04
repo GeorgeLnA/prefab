@@ -98,6 +98,8 @@ const ModularPage: React.FC = () => {
           title: 'Гнучке планування',
           lead: 'Модульна система дозволяє підлаштувати дім під ваш спосіб життя та масштабувати проєкт у майбутньому.',
           image: '/MODULAR/x23/snapedit_1697572431807 Large.jpeg',
+          video: '/series/modular-showcase.mp4',
+          videoPoster: '/series/modular-showcase-poster.jpg',
           imageAlt: 'Двоповерховий модульний будинок, екстер’єр',
           secondary: { label: 'Обговорити модулі', href: '/contact' },
           primary: { label: 'Спроєктувати самостійно', href: '/design-form' },

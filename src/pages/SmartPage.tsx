@@ -21,6 +21,8 @@ const SmartPage: React.FC = () => {
           title: 'Розумне житло',
           lead: 'Просунута автоматизація та енергоефективність — житло майбутнього з інтелектуальними системами.',
           image: '/S-18-1.jpg',
+          video: '/series/smart-showcase.mp4',
+          videoPoster: '/series/smart-showcase-poster.jpg',
           imageAlt: 'Екстер’єр розумного модульного будинку',
           primary: { label: 'Записатися на консультацію', href: '/contact' },
         }}

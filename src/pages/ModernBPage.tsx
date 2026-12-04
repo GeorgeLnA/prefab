@@ -21,6 +21,8 @@ const ModernBPage: React.FC = () => {
           title: 'Смілива архітектура',
           lead: 'Сучасна архітектура з виразними акцентами, характерними фасадами та інноваційними рішеннями для активного способу життя.',
           image: '/prefab_homes_modern_b_80_front_perspective.jpg',
+          video: '/series/modern-b-showcase.mp4',
+          videoPoster: '/series/modern-b-showcase-poster.jpg',
           imageAlt: 'Будинок Modern-B, вигляд спереду',
           primary: { label: 'Записатися на консультацію', href: '/contact' },
         }}

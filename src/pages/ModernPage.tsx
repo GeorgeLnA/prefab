@@ -24,6 +24,8 @@ const ModernPage: React.FC = () => {
           title: 'Сучасна досконалість',
           lead: 'Витончений сучасний дизайн, якісні матеріали та естетика для життя в стилі contemporary.',
           image: modern120?.imageUrl || '/MODERN/1_2k Final Large.jpeg',
+          video: '/series/modern-showcase.mp4',
+          videoPoster: '/series/modern-showcase-poster.jpg',
           imageAlt: 'Екстер’єр сучасного модульного будинку',
           primary: { label: 'Записатися на консультацію', href: '/contact' },
         }}

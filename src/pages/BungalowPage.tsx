@@ -21,6 +21,8 @@ const BungalowPage: React.FC = () => {
           title: 'Життя на одному рівні',
           lead: 'Просторі одноповерхові бунгало з відкритим плануванням і продуманою доступністю — ідеально для сімейного комфорту.',
           image: '/fasad-1.jpg',
+          video: '/series/bungalow-showcase.mp4',
+          videoPoster: '/series/bungalow-showcase-poster.jpg',
           imageAlt: 'Одноповерхове модульне бунгало у сутінках',
           primary: { label: 'Записатися на консультацію', href: '/contact' },
         }}

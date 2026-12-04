@@ -25,6 +25,8 @@ const SkandyPage: React.FC = () => {
           title: 'Скандинавська якість',
           lead: 'Високоефективні SIP-будинки у скандинавському стилі: енергоефективність, точне виробництво та комфорт цілий рік.',
           image: skandyHeroBackdrop?.imageUrl || '/SKANDY/SKANDY 70 1.jpeg',
+          video: '/series/skandy-showcase.mp4',
+          videoPoster: '/series/skandy-showcase-poster.jpg',
           imageAlt: 'Екстер’єр будинку Skandy',
           primary: { label: 'Записатися на консультацію', href: '/contact' },
         }}

@@ -21,6 +21,8 @@ const SkandyNordyPage: React.FC = () => {
           title: 'Північна гармонія',
           lead: 'Мінімалізм у дусі Півночі: натуральні матеріали, чисті лінії та стійке житло.',
           image: '/NORDY/NORDY 35_1.2F 4K.jpg',
+          video: '/series/nordy-showcase.mp4',
+          videoPoster: '/series/nordy-showcase-poster.jpg',
           imageAlt: 'Екстер’єр будинку Nordy',
           primary: { label: 'Записатися на консультацію', href: '/contact' },
         }}
