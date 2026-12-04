@@ -228,7 +228,7 @@ html.lenis body {
 
   /* Buttons. Sizing lives here so every button on the site matches. */
   .btn {
-    @apply relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg text-center font-semibold;
+    @apply relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg text-center font-medium;
     min-height: 3rem;
     padding: 0.75rem 1.5rem;
     font-size: 0.9375rem;
