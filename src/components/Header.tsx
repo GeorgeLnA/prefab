@@ -123,7 +123,7 @@ const Header: React.FC = () => {
               >
                 <img src="/sharp_logo_high_res.png" alt="" className="h-9 w-9 rounded-sm" width={36} height={36} />
                 <span className="flex flex-col leading-none">
-                  <span className="text-[0.9375rem] font-bold tracking-[0.06em] text-gray-900">PREFAB HOMES</span>
+                  <span className="text-[0.9375rem] font-medium tracking-[0.06em] text-gray-900">PREFAB HOMES</span>
                   <span className="mt-1 hidden text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-gray-500 sm:block">
                     Engineered for efficiency
                   </span>
@@ -254,7 +254,7 @@ const Header: React.FC = () => {
           }`}
         >
           <div className="flex h-[4.75rem] shrink-0 items-center justify-between border-b border-gray-200 px-5">
-            <span className="text-[0.9375rem] font-bold tracking-[0.06em] text-gray-900">PREFAB HOMES</span>
+            <span className="text-[0.9375rem] font-medium tracking-[0.06em] text-gray-900">PREFAB HOMES</span>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}

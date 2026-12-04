@@ -38,7 +38,7 @@ const Footer: React.FC = () => {
           <div>
             <Link to="/" className="inline-flex items-center gap-3" aria-label="Prefab Homes, go to homepage">
               <img src="/sharp_logo_high_res.png" alt="" className="h-10 w-10 rounded-sm" width={40} height={40} loading="lazy" />
-              <span className="text-base font-bold tracking-[0.06em] text-white">PREFAB HOMES</span>
+              <span className="text-base font-medium tracking-[0.06em] text-white">PREFAB HOMES</span>
             </Link>
             <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-white/75">
               High-performance prefab homes with precision craftsmanship. Engineered for efficiency, built in days.
