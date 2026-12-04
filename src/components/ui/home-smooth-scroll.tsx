@@ -11,10 +11,11 @@ import { AnimatedButton } from './animated-button';
 
 // The hero plays the family arriving once, then a showcase of our house types on a loop:
 // over a minute of cinematic shots from our own renders, crossfaded, and cut so the loop
-// point is seamless. Phones get a 720p copy of the reel.
+// point is seamless. Both copies are 1080p (a phone crops the middle of the frame, so a
+// smaller copy would look soft); the phone copy is just encoded a little lighter.
 const FAMILY_CLIP = '/hero/family-arrival.mp4';
 const REEL = '/hero/showcase-reel.mp4';
-const REEL_SMALL = '/hero/showcase-reel-720.mp4';
+const REEL_SMALL = '/hero/showcase-reel-mobile.mp4';
 // Every clip's poster is its own first frame, so nothing changes when it starts moving.
 const POSTERS: Record<string, string> = {
   [FAMILY_CLIP]: '/hero/family-arrival-poster.jpg',
