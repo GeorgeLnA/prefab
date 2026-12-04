@@ -21,6 +21,8 @@ const SmartPage: React.FC = () => {
           title: 'Intelligent Living',
           lead: 'Advanced home automation and energy efficiency. Experience the future of living with AI-powered systems.',
           image: '/S-18-1.jpg',
+          video: '/series/smart-showcase.mp4',
+          videoPoster: '/series/smart-showcase-poster.jpg',
           imageAlt: 'Smart prefab home exterior',
           primary: { label: 'Schedule Consultation', href: '/contact' },
         }}

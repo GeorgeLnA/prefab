@@ -102,6 +102,8 @@ const ModularPage: React.FC = () => {
           title: 'Flexible Living',
           lead: 'Modular construction for customizable living. Expandable designs that grow with your needs.',
           image: '/MODULAR/x23/snapedit_1697572431807 Large.jpeg',
+          video: '/series/modular-showcase.mp4',
+          videoPoster: '/series/modular-showcase-poster.jpg',
           imageAlt: 'Two-storey modular prefab home exterior',
           secondary: { label: 'Plan Your Modules', href: '/contact' },
           primary: { label: 'Design Yourself', href: '/design-form' },

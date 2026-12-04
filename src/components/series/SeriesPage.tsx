@@ -28,6 +28,9 @@ export interface SeriesPageProps {
     /** Photo behind the text. Leave out for a plain charcoal band. */
     image?: string;
     imageAlt?: string;
+    /** Muted showcase loop over the photo (the photo stays as the fallback). */
+    video?: string;
+    videoPoster?: string;
     /** Amber button. */
     primary?: SeriesAction;
     /** Outlined button, shown before the amber one. */
@@ -77,6 +80,8 @@ const SeriesPage: React.FC<SeriesPageProps> = ({ hero, models, afterModels, feat
         lead={hero.lead}
         image={hero.image}
         imageAlt={hero.imageAlt}
+        video={hero.video}
+        videoPoster={hero.videoPoster}
         size={hasMedia ? 'tall' : 'default'}
       >
         {hero.note && (

@@ -26,6 +26,8 @@ const ModernPage: React.FC = () => {
             modern120?.description ||
             'Sleek modern design with cutting-edge features. Premium materials and sophisticated aesthetics for contemporary living.',
           image: modern120?.imageUrl || '/MODERN/1_2k Final Large.jpeg',
+          video: '/series/modern-showcase.mp4',
+          videoPoster: '/series/modern-showcase-poster.jpg',
           imageAlt: 'Modern prefab home exterior',
           primary: { label: 'Schedule Consultation', href: '/contact' },
         }}

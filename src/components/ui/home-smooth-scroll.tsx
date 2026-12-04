@@ -9,14 +9,41 @@ import NoBuildPermissionSection from '../NoBuildPermissionSection';
 import Reviews from '../Reviews';
 import { AnimatedButton } from './animated-button';
 
-// The hero plays the family arriving once, then the house assembling on a loop.
-const HERO_CLIPS = ['/hero/family-arrival.mp4', '/hero/house-assembly.mp4'];
+// The hero plays the family arriving once, then cycles through our houses being put
+// together from their parts, each ending on the real render of that model.
+const FAMILY_CLIP = '/hero/family-arrival.mp4';
+const BUILD_CLIPS = [
+  '/hero/house-assembly.mp4', // Modern 95
+  '/hero/build-nordy-35.mp4',
+  '/hero/build-skandy-70.mp4',
+  '/hero/build-modern-120.mp4',
+  '/hero/build-modular-x40.mp4',
+  '/hero/build-bungalow-b60.mp4',
+  '/hero/build-nordy-130.mp4',
+  '/hero/build-smart-s126.mp4',
+  '/hero/build-modern-20.mp4',
+  '/hero/build-modular-x10.mp4',
+  '/hero/build-skandy-120.mp4',
+];
+const HERO_CLIPS = [FAMILY_CLIP, ...BUILD_CLIPS];
 const HERO_POSTER = '/hero/family-arrival-poster.jpg';
+
+// After the last build clip, go back to the first build clip (the family plays once).
+const nextClip = (current: number) => (current + 1 < HERO_CLIPS.length ? current + 1 : 1);
 
 const HomeSmoothScroll: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [clip, setClip] = useState(0);
-  const isLastClip = clip === HERO_CLIPS.length - 1;
+
+  // Fetch the next clip in the background so the cut to it is instant.
+  useEffect(() => {
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.as = 'video';
+    link.href = HERO_CLIPS[nextClip(clip)];
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [clip]);
 
   // The hero stays pinned while the page slides over it. Play only while it can be
   // seen, and never for visitors who asked for reduced motion (they keep the poster).
@@ -48,8 +75,7 @@ const HomeSmoothScroll: React.FC = () => {
             preload="auto"
             muted
             playsInline
-            loop={isLastClip}
-            onEnded={() => setClip((current) => Math.min(current + 1, HERO_CLIPS.length - 1))}
+            onEnded={() => setClip(nextClip)}
             aria-hidden="true"
             tabIndex={-1}
             className="absolute inset-0 h-full w-full object-cover object-center"

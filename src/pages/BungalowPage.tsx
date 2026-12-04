@@ -21,6 +21,8 @@ const BungalowPage: React.FC = () => {
           title: 'Single-Storey Living',
           lead: 'Spacious single-storey bungalows with open plan living and accessible design. Perfect for comfortable family living.',
           image: '/fasad-1.jpg',
+          video: '/series/bungalow-showcase.mp4',
+          videoPoster: '/series/bungalow-showcase-poster.jpg',
           imageAlt: 'Single-storey prefab bungalow at dusk',
           primary: { label: 'Schedule Consultation', href: '/contact' },
         }}

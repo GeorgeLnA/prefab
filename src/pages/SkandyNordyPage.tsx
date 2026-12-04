@@ -21,6 +21,8 @@ const SkandyNordyPage: React.FC = () => {
           title: 'Nordic Harmony',
           lead: 'Nordic inspired minimalist design. Natural materials, clean lines, and sustainable living principles.',
           image: '/NORDY/NORDY 35_1.2F 4K.jpg',
+          video: '/series/nordy-showcase.mp4',
+          videoPoster: '/series/nordy-showcase-poster.jpg',
           imageAlt: 'Nordy prefab home exterior',
           primary: { label: 'Schedule Consultation', href: '/contact' },
         }}

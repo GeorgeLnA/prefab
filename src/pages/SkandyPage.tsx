@@ -27,6 +27,8 @@ const SkandyPage: React.FC = () => {
             skandy120?.description ||
             'High-performance SIP homes with Scandinavian design. Energy-efficient, precision-built, and designed for comfortable year-round living.',
           image: skandy120?.imageUrl || '/SKANDY/SKANDY 70 1.jpeg',
+          video: '/series/skandy-showcase.mp4',
+          videoPoster: '/series/skandy-showcase-poster.jpg',
           imageAlt: 'Skandy prefab home exterior',
           primary: { label: 'Schedule Consultation', href: '/contact' },
         }}

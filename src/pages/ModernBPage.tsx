@@ -21,6 +21,8 @@ const ModernBPage: React.FC = () => {
           title: 'Bold Architecture',
           lead: 'Contemporary architecture with bold design elements. Striking facades and innovative solutions for the modern lifestyle.',
           image: '/prefab_homes_modern_b_80_front_perspective.jpg',
+          video: '/series/modern-b-showcase.mp4',
+          videoPoster: '/series/modern-b-showcase-poster.jpg',
           imageAlt: 'Modern-B prefab home, front perspective',
           primary: { label: 'Schedule Consultation', href: '/contact' },
         }}
