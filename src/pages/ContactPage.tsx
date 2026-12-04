@@ -5,6 +5,7 @@ import { insertContact } from '../lib/submission-insert';
 import { houseData } from '../data/houses';
 import SEO from '../components/SEO';
 import { buildKeywords } from '../data/seo-keywords';
+import PageHero from '../components/PageHero';
 import {
   formatUsdFromUah,
   SITE_EMAIL,
@@ -56,6 +57,20 @@ const ContactPage: React.FC = () => {
     }
   };
 
+  const chevron = (
+    <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
+      <svg className="h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+      </svg>
+    </div>
+  );
+
+  const nextSteps = [
+    { title: 'Перша розмова', text: 'Уточнюємо задачу, бюджет і терміни' },
+    { title: 'Проєкт і пропозиція', text: 'Готуємо варіант комплектації та орієнтовний кошторис' },
+    { title: 'Старт виробництва', text: 'Погоджуємо договір і запускаємо виготовлення комплекту' },
+  ];
+
   return (
     <>
       <SEO
@@ -65,37 +80,27 @@ const ContactPage: React.FC = () => {
         keywords={buildKeywords('контакт Prefab Homes, пропозиція модульний будинок, консультація будівництво Україна, запит кошторис', { includeServices: true })}
       />
       <div>
-      <section
-        className="py-32 bg-gray-900 relative overflow-hidden"
-        style={{ width: '100vw', marginLeft: '50%', transform: 'translateX(-50%)', maxWidth: 'none' }}
-      >
-        <div className="w-full px-4 sm:px-5 relative">
-          <div className="text-center">
-            <div className="text-primary text-sm uppercase tracking-wider mb-4 font-body font-medium">ЗВ’ЯЗОК</div>
-            <h1 className="text-5xl md:text-6xl font-heading font-light text-white mb-6 leading-tight">
-              Побудуємо ваш наступний дім разом
-            </h1>
-            <p className="text-xl text-white leading-relaxed font-body font-normal">
-              Розкажіть про ділянку, бажану площу та строки — команда Prefab Homes ґрунтовно відповість і запропонує наступні кроки.
-            </p>
-          </div>
-        </div>
-      </section>
+        <PageHero
+          eyebrow="Зв’язок"
+          title="Побудуємо ваш наступний дім разом"
+          lead="Розкажіть про ділянку, бажану площу та строки — команда Prefab Homes ґрунтовно відповість і запропонує наступні кроки."
+        />
 
-      <section className="pt-8 md:pt-20 pb-20 bg-white">
-        <div className="w-full px-4 sm:px-5">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-            <div>
-              <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg" data-contact-form-card>
-                <h2 className="text-2xl sm:text-3xl font-heading font-thin text-gray-800 mb-3 sm:mb-4">Почати проєкт</h2>
-                <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8 font-body font-normal leading-relaxed">
+        {/* Contact Form & Info Section */}
+        <section className="bg-white">
+          <div className="site-container section">
+            <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-20">
+              {/* Contact Form */}
+              <div className="min-w-0" data-contact-form-card>
+                <h2 className="title-section text-gray-900">Почати проєкт</h2>
+                <p className="mt-4 max-w-prose text-gray-600">
                   Заповніть форму — ми відповімо протягом 24 годин і уточнимо деталі.
                 </p>
 
-                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <form onSubmit={handleSubmit} className="mt-10 space-y-6">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                      <label htmlFor="name" className="field-label">
                         ПІБ *
                       </label>
                       <input
@@ -103,14 +108,15 @@ const ContactPage: React.FC = () => {
                         id="name"
                         name="name"
                         required
+                        autoComplete="name"
                         value={formData.name}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base"
+                        className="field"
                         placeholder="Ваше ім’я та прізвище"
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                      <label htmlFor="email" className="field-label">
                         Електронна пошта *
                       </label>
                       <input
@@ -118,31 +124,33 @@ const ContactPage: React.FC = () => {
                         id="email"
                         name="email"
                         required
+                        autoComplete="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base"
+                        className="field"
                         placeholder="you@example.com"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="phone" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                      <label htmlFor="phone" className="field-label">
                         Телефон
                       </label>
                       <input
                         type="tel"
                         id="phone"
                         name="phone"
+                        autoComplete="tel"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base"
-                        placeholder="+380 67 245 9977"
+                        className="field"
+                        placeholder={SITE_PHONE_DISPLAY}
                       />
                     </div>
                     <div>
-                      <label htmlFor="budget" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                      <label htmlFor="budget" className="field-label">
                         Орієнтовний бюджет (USD)
                       </label>
                       <div className="relative">
@@ -151,7 +159,7 @@ const ContactPage: React.FC = () => {
                           name="budget"
                           value={formData.budget}
                           onChange={handleInputChange}
-                          className="w-full pl-4 pr-10 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base bg-white appearance-none"
+                          className="field appearance-none pr-12"
                         >
                           <option value="">Оберіть діапазон</option>
                           <option value="100k-less">до {formatUsdFromUah(6_000_000)}</option>
@@ -161,17 +169,13 @@ const ContactPage: React.FC = () => {
                           <option value="400-500k">{formatUsdFromUah(24_000_000)}–{formatUsdFromUah(30_000_000)}</option>
                           <option value="500k+">понад {formatUsdFromUah(30_000_000)}</option>
                         </select>
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                          </svg>
-                        </div>
+                        {chevron}
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="projectType" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                    <label htmlFor="projectType" className="field-label">
                       Цікава модель
                     </label>
                     <div className="relative">
@@ -180,7 +184,7 @@ const ContactPage: React.FC = () => {
                         name="projectType"
                         value={formData.projectType}
                         onChange={handleInputChange}
-                        className="w-full pl-4 pr-10 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base bg-white appearance-none"
+                        className="field appearance-none pr-12"
                       >
                         <option value="">Оберіть проєкт</option>
                         <option value="Custom Design">Індивідуальний проєкт</option>
@@ -206,16 +210,12 @@ const ContactPage: React.FC = () => {
                         </optgroup>
                         <option value="Not sure">Ще не визначився</option>
                       </select>
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                        <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </div>
+                      {chevron}
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-sm font-thin text-gray-700 mb-1.5 sm:mb-2">
+                    <label htmlFor="message" className="field-label">
                       Деталі проєкту
                     </label>
                     <textarea
@@ -224,106 +224,97 @@ const ContactPage: React.FC = () => {
                       rows={5}
                       value={formData.message}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors text-sm sm:text-base resize-none"
+                      className="field resize-none"
                       placeholder="Розкажіть про ділянку, бажаний термін, особливі вимоги до планування або комплектації…"
                     ></textarea>
                   </div>
 
-                  {submitError && <p className="text-red-600 text-sm">{submitError}</p>}
+                  {submitError && (
+                    <p role="alert" className="text-sm font-medium text-red-600">
+                      {submitError}
+                    </p>
+                  )}
 
                   <AnimatedButton
                     type="submit"
                     variant="yellowOnWhite"
-                    className="w-full px-6 sm:px-8 py-3 sm:py-4 font-thin text-sm sm:text-base disabled:opacity-50"
+                    size="lg"
+                    className="w-full"
                     disabled={submitting}
                   >
                     {submitting ? 'Надсилаємо…' : 'Надіслати повідомлення'}
                   </AnimatedButton>
                 </form>
               </div>
-            </div>
 
-            <div className="space-y-8">
-              <div className="bg-white p-8 rounded-lg">
-                <div className="flex items-start">
-                  <div className="bg-primary/10 p-3 rounded-lg mr-6">
-                    <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
+              {/* Contact Information */}
+              <aside className="min-w-0 lg:pt-2">
+                <div className="border-t border-gray-200">
+                  {/* Phone */}
+                  <div className="flex items-start gap-5 border-b border-gray-200 py-7">
+                    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-gray-900 text-primary">
+                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="eyebrow mb-1.5">Телефон</h3>
+                      <div>
+                        <a
+                          href={SITE_PHONE_TEL}
+                          className="tabular text-lg font-semibold text-gray-900 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-gray-900"
+                        >
+                          {SITE_PHONE_DISPLAY}
+                        </a>
+                        <p className="mt-2 text-sm text-gray-600">Пн–Пт: 8:00–18:00</p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-xl font-light text-gray-800 mb-2 font-heading">Телефон</h3>
-                    <p className="text-gray-900 mb-2 font-body font-normal">
-                      <a href={SITE_PHONE_TEL} className="text-primary hover:text-primary-hover transition-colors">
-                        {SITE_PHONE_DISPLAY}
-                      </a>
-                    </p>
-                    <p className="text-sm text-gray-900 font-body font-medium">
-                      Пн–Пт: 8:00–18:00
-                    </p>
-                  </div>
-                </div>
-              </div>
 
-              <div className="bg-white p-8 rounded-lg">
-                <div className="flex items-start">
-                  <div className="bg-primary/10 p-3 rounded-lg mr-6">
-                    <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-light text-gray-800 mb-2 font-heading">Електронна пошта</h3>
-                    <p className="text-gray-900 mb-2 font-body font-normal">
-                      <a href={SITE_EMAIL_MAILTO} className="text-primary hover:text-primary-hover transition-colors">
-                        {SITE_EMAIL}
-                      </a>
-                    </p>
-                    <p className="text-sm text-gray-900 font-body font-medium">
-                      Відповідаємо протягом 24 годин
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-primary/5 p-8 rounded-lg">
-                <h3 className="text-xl font-light text-gray-800 mb-6 font-heading">Що далі?</h3>
-                <div className="space-y-4">
-                  <div className="flex items-start">
-                    <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 mt-1 flex-shrink-0">
-                      <span className="text-sm font-bold">1</span>
+                  {/* Email */}
+                  <div className="flex items-start gap-5 border-b border-gray-200 py-7">
+                    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-gray-900 text-primary">
+                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
                     </div>
-                    <div>
-                      <h4 className="font-light text-gray-800 font-heading">Перша розмова</h4>
-                      <p className="text-gray-900 text-sm font-body font-normal">Уточнюємо задачу, бюджет і терміни</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 mt-1 flex-shrink-0">
-                      <span className="text-sm font-bold">2</span>
-                    </div>
-                    <div>
-                      <h4 className="font-light text-gray-800 font-heading">Проєкт і пропозиція</h4>
-                      <p className="text-gray-900 text-sm font-body font-normal">Готуємо варіант комплектації та орієнтовний кошторис</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start">
-                    <div className="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center mr-4 mt-1 flex-shrink-0">
-                      <span className="text-sm font-bold">3</span>
-                    </div>
-                    <div>
-                      <h4 className="font-light text-gray-800 font-heading">Старт виробництва</h4>
-                      <p className="text-gray-900 text-sm font-body font-normal">Погоджуємо договір і запускаємо виготовлення комплекту</p>
+                    <div className="min-w-0">
+                      <h3 className="eyebrow mb-1.5">Електронна пошта</h3>
+                      <div>
+                        <a
+                          href={SITE_EMAIL_MAILTO}
+                          className="break-words text-lg font-semibold text-gray-900 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-gray-900"
+                        >
+                          {SITE_EMAIL}
+                        </a>
+                        <p className="mt-2 text-sm text-gray-600">Відповідаємо протягом 24 годин</p>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+
+                {/* Process Timeline */}
+                <div className="mt-12">
+                  <h3 className="title-card text-gray-900">Що далі?</h3>
+                  <ol className="mt-5 border-b border-gray-200">
+                    {nextSteps.map((step, index) => (
+                      <li key={step.title} className="grid grid-cols-[2.75rem_1fr] gap-x-5 border-t border-gray-200 py-5">
+                        <span className="tabular flex h-11 w-11 items-center justify-center rounded-lg bg-gray-900 text-sm font-semibold text-primary">
+                          0{index + 1}
+                        </span>
+                        <div>
+                          <h4 className="text-base font-semibold text-gray-900">{step.title}</h4>
+                          <p className="mt-1 text-[0.9375rem] text-gray-600">{step.text}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </aside>
             </div>
           </div>
-        </div>
-      </section>
-
-    </div>
+        </section>
+      </div>
     </>
   );
 };

@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../contexts/AdminAuthContext';
 import { AdminLogin } from '../components/admin/AdminLogin';
@@ -29,7 +28,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pt-24 sm:pt-28 pb-12">
-      <div className="w-full px-4 sm:px-5">
+      <div className="site-container">
         <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <h1 className="text-xl sm:text-2xl font-heading font-light text-gray-900">
             Заявки
@@ -42,7 +41,7 @@ export default function AdminPage() {
             }}
             className={cn(
               'self-start sm:self-auto px-4 py-2 border border-gray-300 rounded-lg',
-              'text-sm font-thin text-gray-700 hover:bg-gray-100 touch-manipulation'
+              'text-sm text-gray-700 hover:bg-gray-100 touch-manipulation'
             )}
           >
             Вийти

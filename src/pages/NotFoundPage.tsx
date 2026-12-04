@@ -2,6 +2,35 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatedButton } from '../components/ui/animated-button';
 import SEO from '../components/SEO';
+import PageHero from '../components/PageHero';
+
+const linkGroups = [
+  {
+    title: 'Популярні розділи',
+    links: [
+      { label: 'Проєкти', to: '/designs' },
+      { label: 'Технології', to: '/technology' },
+      { label: 'Контакти', to: '/contact' },
+    ],
+  },
+  {
+    title: 'Серії',
+    links: [
+      { label: 'Nordy', to: '/skandy-nordy' },
+      { label: 'Skandy', to: '/skandy' },
+      { label: 'Modern', to: '/modern' },
+      { label: 'Модульні будинки', to: '/modular' },
+    ],
+  },
+  {
+    title: 'Корисне',
+    links: [
+      { label: 'Блог', to: '/blog' },
+      { label: 'Питання та відповіді', to: '/faq' },
+      { label: 'Про нас', to: '/about' },
+    ],
+  },
+];
 
 const NotFoundPage: React.FC = () => {
   return (
@@ -11,98 +40,38 @@ const NotFoundPage: React.FC = () => {
         description="Сторінку не знайдено на prefabhomes.com.ua. Поверніться на головну або перегляньте каталог проєктів."
         noindex={true}
       />
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="w-full px-4 sm:px-5 text-center">
-          <div className="w-full">
-            <h1 className="mb-6">
-              <span className="block text-9xl font-heading font-thin text-primary mb-4">404</span>
-              <span className="block text-4xl md:text-5xl font-heading font-thin text-gray-900">Сторінку не знайдено</span>
-            </h1>
-            <p className="text-xl text-gray-600 mb-10 font-body font-normal leading-relaxed">
-              Можливо, посилання застаріло або сторінку перенесено. Повернімося до каталогу.
-            </p>
-            <div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-4">
-              <AnimatedButton
-                asLink={true}
-                href="/"
-                variant="yellowOnWhite"
-                className="shrink-0 px-8 py-4 font-thin text-base text-center"
-              >
-                На головну
-              </AnimatedButton>
-              <AnimatedButton
-                asLink={true}
-                href="/designs"
-                variant="white"
-                className="shrink-0 px-8 py-4 font-thin text-base text-center"
-              >
-                Каталог проєктів
-              </AnimatedButton>
-            </div>
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
-              <div>
-                <h3 className="font-heading font-thin text-gray-900 mb-3">Популярні розділи</h3>
-                <ul className="space-y-2">
-                  <li>
-                    <Link to="/designs" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Проєкти
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/technology" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Технології
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/contact" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Контакти
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-heading font-thin text-gray-900 mb-3">Серії</h3>
-                <ul className="space-y-2">
-                  <li>
-                    <Link to="/skandy-nordy" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Nordy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/smart" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Smart
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/modular" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Модульні будинки
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-heading font-thin text-gray-900 mb-3">Корисне</h3>
-                <ul className="space-y-2">
-                  <li>
-                    <Link to="/blog" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Блог
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/faq" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Питання та відповіді
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/about" className="text-gray-600 hover:text-primary transition-colors font-body font-normal">
-                      → Про нас
-                    </Link>
-                  </li>
-                </ul>
-              </div>
+      <div>
+        <PageHero
+          eyebrow="Помилка 404"
+          title="Сторінку не знайдено"
+          lead="Можливо, посилання застаріло або сторінку перенесено. Повернімося до каталогу."
+        >
+          <AnimatedButton asLink={true} href="/" variant="yellow" size="lg">
+            На головну
+          </AnimatedButton>
+        </PageHero>
+
+        <section className="bg-white">
+          <div className="site-container section">
+            <p className="eyebrow mb-8">Або перейдіть до одного з розділів</p>
+            <div className="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-3">
+              {linkGroups.map((group) => (
+                <div key={group.title} className="border-t border-gray-900 pt-5">
+                  <h2 className="title-card text-gray-900">{group.title}</h2>
+                  <ul className="mt-4 space-y-3">
+                    {group.links.map((link) => (
+                      <li key={link.to}>
+                        <Link to={link.to} className="link-arrow font-medium text-gray-700 transition-colors hover:text-gray-900">
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </>
   );

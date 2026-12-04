@@ -111,7 +111,7 @@ export function EditSubmissionModal({
       aria-modal="true"
       aria-labelledby="edit-modal-title"
     >
-      <div className="bg-white rounded-lg shadow-xl w-full max-h-[90vh] overflow-y-auto px-4 sm:px-5">
+      <div className="bg-white rounded-lg shadow-xl w-full max-h-[90vh] overflow-y-auto px-4 sm:px-5" data-lenis-prevent>
         <div className="sticky top-0 bg-white border-b py-3 flex justify-between items-center">
           <h2 id="edit-modal-title" className="text-lg font-heading font-light text-gray-900">
             Редагувати заявку
@@ -234,14 +234,14 @@ export function EditSubmissionModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-thin text-gray-700 hover:bg-gray-50 touch-manipulation"
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 touch-manipulation"
             >
               Скасувати
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 px-4 py-2 bg-primary text-black rounded-lg text-sm font-thin hover:bg-primary/90 disabled:opacity-50 touch-manipulation"
+              className="flex-1 px-4 py-2 bg-primary text-black rounded-lg text-sm hover:bg-primary/90 disabled:opacity-50 touch-manipulation"
             >
               {saving ? 'Збереження…' : 'Зберегти'}
             </button>

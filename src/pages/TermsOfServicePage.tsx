@@ -1,6 +1,7 @@
 import React from 'react';
 import SEO from '../components/SEO';
 import { buildKeywords } from '../data/seo-keywords';
+import PageHero from '../components/PageHero';
 import { SITE_EMAIL, SITE_PHONE_DISPLAY } from '../lib/utils';
 
 const TermsOfServicePage: React.FC = () => {
@@ -14,37 +15,31 @@ const TermsOfServicePage: React.FC = () => {
         keywords={buildKeywords('умови користування prefab homes Україна')}
       />
       <div className="bg-white">
-      <div className="pt-20">
-      <section
-        className="py-20 bg-gray-900"
-        style={{ width: '100vw', marginLeft: '50%', transform: 'translateX(-50%)', maxWidth: 'none' }}
-      >
-        <div className="w-full px-4 sm:px-5">
-          <div className="text-center">
-            <h1 className="text-5xl font-light text-white mb-6">Умови користування</h1>
-            <p className="text-xl text-gray-300">
-              Умови регулюють використання сайту та загальні принципи договірних відносин щодо будівельних послуг Prefab Homes.
-            </p>
-            <p className="text-gray-400 mt-4">Оновлено: січень 2025</p>
-          </div>
-        </div>
-      </section>
+        <PageHero
+          eyebrow="Правова інформація"
+          title="Умови користування"
+          lead="Умови регулюють використання сайту та загальні принципи договірних відносин щодо будівельних послуг Prefab Homes."
+        >
+          <p className="text-sm text-white/60">Оновлено: січень 2025</p>
+        </PageHero>
 
-      <section className="py-20 bg-white">
-        <div className="w-full px-4 sm:px-5">
-          <div className="w-full prose prose-lg">
-            <h2 className="text-2xl font-heading font-semibold text-gray-800 mb-4">1. Прийняття умов</h2>
-            <p className="text-gray-700 mb-6 font-body font-normal">
+      {/* Content Section */}
+      <section className="bg-white">
+        <div className="site-container section">
+          <div className="max-w-prose text-gray-700 [&_h2]:mb-3 [&_h2]:mt-12 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:leading-snug [&_h2]:tracking-tight [&_h2]:text-gray-900 first:[&_h2]:mt-0 [&_p]:mb-5 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:marker:text-gray-400 [&_strong]:font-semibold [&_strong]:text-gray-900">
+
+            <h2>1. Прийняття умов</h2>
+            <p>
               Користуючись сайтом і послугами, ви підтверджуєте ознайомлення з цими умовами. Якщо ви з ними не згодні,
               будь ласка, не використовуйте ресурс.
             </p>
 
-            <h2 className="text-2xl font-heading font-semibold text-gray-800 mb-4">2. Опис послуг</h2>
-            <p className="text-gray-700 mb-6 font-body font-normal">
+            <h2>2. Опис послуг</h2>
+            <p>
               Prefab Homes надає послуги з проєктування, виробництва елементів модульних / prefab-будинків, поставки,
               монтажу та супроводу проєктів. Фактичний перелік робіт і відповідальність сторін фіксуються окремим договором.
             </p>
-            <ul className="list-disc pl-6 mb-6 text-gray-700 font-body font-normal">
+            <ul>
               <li>консультації та підбір рішень;</li>
               <li>виробництво конструкцій / модулів на виробництві;</li>
               <li>монтаж на ділянці замовника;</li>
@@ -52,12 +47,12 @@ const TermsOfServicePage: React.FC = () => {
               <li>гарантійний супровід згідно з договором.</li>
             </ul>
 
-            <h2 className="text-2xl font-heading font-semibold text-gray-800 mb-4">3. Замовлення та договір</h2>
-            <p className="text-gray-700 mb-6 font-body font-normal">
+            <h2>3. Замовлення та договір</h2>
+            <p>
               Заявка на сайті не є акцептом договору. Укладення — лише після погодження технічного та комерційного рішення
               і підписання документів. У договорі зазвичай визначають:
             </p>
-            <ul className="list-disc pl-6 mb-6 text-gray-700 font-body font-normal">
+            <ul>
               <li>специфікацію об’єкта;</li>
               <li>календар поставок і робіт;</li>
               <li>графік платежів;</li>
@@ -65,75 +60,74 @@ const TermsOfServicePage: React.FC = () => {
               <li>порядок додаткових робіт (протоколи погодження змін).</li>
             </ul>
 
-            <h2 className="text-2xl font-heading font-semibold text-gray-800 mb-4">4. Ціни та оплата</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>4. Ціни та оплата</h2>
+            <p>
               Орієнтовні ціни на сайті можуть змінюватися залежно від комплектації, курсу, логістики та навантаження
               виробництва. Обов’язковими є суми та етапи оплати з підписаного договору.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">5. Поставка та монтаж</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>5. Поставка та монтаж</h2>
+            <p>
               Строки залежать від виробництва, дозволів, погоди та готовності майданчика. Зазвичай замовник готує
               під’їзд, фундамент згідно з проєктом, підключення комунікацій та отримує дозвільну документацію.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">6. Гарантії</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>6. Гарантії</h2>
+            <p>
               Конкретний строк і обсяг гарантії зазначаються в договорі та паспортах на вироби. Застосовуються також
               гарантії виробників обладнання.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">7. Обмеження відповідальності</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>7. Обмеження відповідальності</h2>
+            <p>
               Інформація на сайті має ознайомчий характер. Відповідальність за рішення, прийняті лише на основі сайту
               без письмового договору, обмежується чинним законодавством України.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">8. Обставини непереборної сили</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>8. Обставини непереборної сили</h2>
+            <p>
               Сторони звільняються від відповідальності за простій, спричинений подіями поза розумним контролем:
               стихійні лиха, воєнний стан, ембарго, зриви ланцюгів постачання тощо — у межах і на строк, передбачені договором та законом.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">9. Інтелектуальна власність</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>9. Інтелектуальна власність</h2>
+            <p>
               Проєктна документація, візуалізації та бренд Prefab Homes охороняються законом. Використання поза
               узгодженим проєктом заборонено.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">10. Вирішення спорів</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>10. Вирішення спорів</h2>
+            <p>
               Спори вирішуються переговорами; за недосягнення згоди — у судовому порядку за місцезнаходженням відповідача
               або в порядку, визначеному договором, згідно з законодавством України.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">11. Припинення</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>11. Припинення</h2>
+            <p>
               Умови розірвання та штрафні наслідки визначаються індивідуальним договором.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">12. Застосовне право</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>12. Застосовне право</h2>
+            <p>
               Ці умови та відносини сторін регулюються законодавством України.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">13. Зміни</h2>
-            <p className="text-gray-700 mb-6">
+            <h2>13. Зміни</h2>
+            <p>
               Ми можемо оновлювати текст умов; актуальна редакція публікується на цій сторінці.
             </p>
 
-            <h2 className="text-2xl font-semibold text-gray-800 mb-4">14. Контакти</h2>
-            <p className="text-gray-700 mb-6">Питання щодо умов:</p>
-            <div className="bg-gray-50 p-6 rounded-lg">
-              <p className="text-gray-700 mb-2"><strong>Email:</strong> {SITE_EMAIL}</p>
-              <p className="text-gray-700 mb-2"><strong>Телефон:</strong> {SITE_PHONE_DISPLAY}</p>
-              <p className="text-gray-700"><strong>Регіон роботи:</strong> Україна</p>
+            <h2>14. Контакти</h2>
+            <p>Питання щодо умов:</p>
+            <div className="mt-6 space-y-2 rounded-xl border border-gray-200 p-6">
+              <div><strong>Email:</strong> {SITE_EMAIL}</div>
+              <div><strong>Телефон:</strong> {SITE_PHONE_DISPLAY}</div>
+              <div><strong>Регіон роботи:</strong> Україна</div>
             </div>
           </div>
         </div>
       </section>
-    </div>
-    </div>
+      </div>
     </>
   );
 };

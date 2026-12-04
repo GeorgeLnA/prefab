@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { insertQuote, insertFloorPlan } from '../lib/submission-insert';
 import type { RequestModalParams } from '../types/submissions';
-import { cn } from '../lib/utils';
 
 interface RequestFormModalProps {
   params: RequestModalParams;
@@ -50,122 +49,107 @@ export function RequestFormModal({ params, onClose }: RequestFormModalProps) {
     }
   };
 
-  const title =
-    requestType === 'floor_plan'
-      ? 'Запит на планування'
-      : context
-        ? `Комерційна пропозиція: ${context}`
-        : 'Запит комерційної пропозиції';
+  const title = requestType === 'floor_plan' ? 'Запит на планування' : 'Запит комерційної пропозиції';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-[120] flex items-end justify-center bg-gray-950/60 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="request-modal-title"
     >
-      <div className="bg-white rounded-lg shadow-xl w-full max-h-[90vh] overflow-y-auto px-4 sm:px-5">
-        <div className="sticky top-0 bg-white border-b py-3 flex justify-between items-center">
-          <h2 id="request-modal-title" className="text-lg font-heading font-light text-gray-900">
-            {title}
-          </h2>
+      <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:max-w-lg sm:rounded-2xl" data-lenis-prevent>
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-gray-200 bg-white px-5 py-4 sm:px-8 sm:py-5">
+          <div className="min-w-0">
+            <h2 id="request-modal-title" className="title-card text-xl text-gray-900">
+              {title}
+            </h2>
+            {requestType !== 'floor_plan' && context && <p className="mt-1 text-sm text-gray-600">{context}</p>}
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-gray-500 hover:text-gray-900 rounded-lg touch-manipulation"
+            className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
             aria-label="Закрити"
           >
-            <span className="text-xl leading-none">×</span>
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-3 pb-4">
-            <div>
-              <label htmlFor="request-name" className="block text-xs font-medium text-gray-600 mb-1">
-                Ім’я *
-              </label>
-              <input
-                id="request-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                className={cn(
-                  'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm',
-                  'focus:ring-2 focus:ring-primary focus:border-transparent'
-                )}
-                placeholder="Ваше ім’я"
-              />
-            </div>
-            <div>
-              <label htmlFor="request-email" className="block text-xs font-medium text-gray-600 mb-1">
-                Email *
-              </label>
-              <input
-                id="request-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className={cn(
-                  'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm',
-                  'focus:ring-2 focus:ring-primary focus:border-transparent'
-                )}
-                placeholder="email@приклад.com"
-              />
-            </div>
-            <div>
-              <label htmlFor="request-phone" className="block text-xs font-medium text-gray-600 mb-1">
-                Телефон
-              </label>
-              <input
-                id="request-phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className={cn(
-                  'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm',
-                  'focus:ring-2 focus:ring-primary focus:border-transparent'
-                )}
-                placeholder="+380 00 000 0000"
-              />
-            </div>
-            <div>
-              <label htmlFor="request-message" className="block text-xs font-medium text-gray-600 mb-1">
-                Повідомлення
-              </label>
-              <textarea
-                id="request-message"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                rows={3}
-                className={cn(
-                  'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-none',
-                  'focus:ring-2 focus:ring-primary focus:border-transparent'
-                )}
-                placeholder="Деталі вашого запиту…"
-              />
-            </div>
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm font-thin text-gray-700 hover:bg-gray-50 touch-manipulation"
-              >
-                Скасувати
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className={cn(
-                  'flex-1 px-4 py-2 bg-primary text-black rounded-lg text-sm font-thin',
-                  'hover:bg-primary/90 disabled:opacity-50 touch-manipulation'
-                )}
-              >
-                {submitting ? 'Надсилаємо…' : 'Надіслати'}
-              </button>
-            </div>
-          </form>
+
+        <form onSubmit={handleSubmit} className="space-y-5 px-5 py-6 sm:px-8 sm:py-7">
+          <div>
+            <label htmlFor="request-name" className="field-label">
+              Ім’я *
+            </label>
+            <input
+              id="request-name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoComplete="name"
+              className="field"
+              placeholder="Ваше ім’я"
+            />
+          </div>
+          <div>
+            <label htmlFor="request-email" className="field-label">
+              Електронна пошта *
+            </label>
+            <input
+              id="request-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              className="field"
+              placeholder="email@приклад.com"
+            />
+          </div>
+          <div>
+            <label htmlFor="request-phone" className="field-label">
+              Телефон
+            </label>
+            <input
+              id="request-phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              autoComplete="tel"
+              className="field"
+              placeholder="+380 00 000 0000"
+            />
+          </div>
+          <div>
+            <label htmlFor="request-message" className="field-label">
+              Повідомлення
+            </label>
+            <textarea
+              id="request-message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              rows={3}
+              className="field resize-none"
+              placeholder="Деталі вашого запиту…"
+            />
+          </div>
+          {error && (
+            <p className="text-sm text-red-600" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="flex gap-3 pt-1">
+            <button type="button" onClick={onClose} className="btn btn-outline flex-1">
+              Скасувати
+            </button>
+            <button type="submit" disabled={submitting} className="btn btn-primary flex-1">
+              {submitting ? 'Надсилаємо…' : 'Надіслати'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

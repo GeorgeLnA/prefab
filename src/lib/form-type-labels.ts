@@ -4,8 +4,9 @@ export const FORM_TYPE_LABELS_UK: Record<string, string> = {
   design_request: 'Запит на дизайн',
   quote: 'Комерційна пропозиція',
   floor_plan: 'План поверху',
+  review: 'Відгук',
 };
 
 export function formTypeLabelUk(formType: string): string {
-  return FORM_TYPE_LABELS_UK[formType] ?? formType.replaceAll('_', ' ');
+  return FORM_TYPE_LABELS_UK[formType] ?? formType.replace(/_/g, ' ');
 }

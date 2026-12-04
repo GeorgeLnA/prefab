@@ -24,15 +24,17 @@
     </script>
     <meta name="description" content="Prefab Homes — модульні та каркасні будинки в Україні. Енергоефективність, швидкий монтаж, доставка по країні. prefabhomes.com.ua" />
     <title>Prefab Homes | Енергоефективні модульні будинки, швидкий монтаж</title>
+    <!-- Hero poster shows instantly while the film loads -->
+    <link rel="preload" href="/hero/family-arrival-poster.jpg" as="image" fetchpriority="high" />
     <script>
       window.onbeforeunload = function () {
         window.scrollTo(0, 0);
       };
     </script>
   </head>
-  <body style="background-color: white; margin: 0; padding: 0;">
+  <body>
     <script src="/env-config.js"></script>
-    <div id="root" style="background-color: white;"></div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
