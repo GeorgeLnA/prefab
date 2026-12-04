@@ -18,15 +18,15 @@ interface PageHeroProps {
   className?: string;
 }
 
-// Muted background loop: skipped for visitors who asked for reduced motion, and paused
-// while the band is scrolled out of view.
-const HeroVideo: React.FC<{ src: string; poster?: string }> = ({ src, poster }) => {
+// Muted background loop. The poster is the video's own first frame, so the band shows
+// that frame from the first paint and the video simply starts moving once it has loaded:
+// no photo underneath and no visible switch. Visitors who asked for reduced motion get
+// the same frame as a still. Paused while the band is scrolled out of view.
+const HeroVideo: React.FC<{ src: string; poster?: string; alt?: string }> = ({ src, poster, alt = '' }) => {
   const ref = useRef<HTMLVideoElement>(null);
-  const [allowed, setAllowed] = useState(false);
-
-  useEffect(() => {
-    setAllowed(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }, []);
+  const [allowed] = useState(
+    () => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
 
   useEffect(() => {
     const video = ref.current;
@@ -39,7 +39,8 @@ const HeroVideo: React.FC<{ src: string; poster?: string }> = ({ src, poster }) 
     return () => observer.disconnect();
   }, [allowed]);
 
-  if (!allowed) return null;
+  const cover = 'absolute inset-0 -z-20 h-full w-full object-cover';
+  if (!allowed) return poster ? <img src={poster} alt={alt} className={cover} /> : null;
   return (
     <video
       ref={ref}
@@ -50,9 +51,10 @@ const HeroVideo: React.FC<{ src: string; poster?: string }> = ({ src, poster }) 
       playsInline
       autoPlay
       preload="auto"
-      aria-hidden="true"
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : true}
       tabIndex={-1}
-      className="absolute inset-0 -z-20 h-full w-full object-cover"
+      className={cover}
     />
   );
 };
@@ -78,15 +80,18 @@ const PageHero: React.FC<PageHeroProps> = ({
         className,
       )}
     >
-      {image && (
+      {(image || video) && (
         <>
-          <img
-            src={image}
-            alt={imageAlt}
-            className="absolute inset-0 -z-20 h-full w-full object-cover"
-            style={{ objectPosition: focalFor(image) }}
-          />
-          {video && <HeroVideo src={video} poster={videoPoster} />}
+          {video ? (
+            <HeroVideo src={video} poster={videoPoster} alt={imageAlt} />
+          ) : (
+            <img
+              src={image}
+              alt={imageAlt}
+              className="absolute inset-0 -z-20 h-full w-full object-cover"
+              style={{ objectPosition: focalFor(image!) }}
+            />
+          )}
           {/* Darkens the top for the header and the lower two thirds for the text */}
           <div
             className="absolute inset-0 -z-10"
