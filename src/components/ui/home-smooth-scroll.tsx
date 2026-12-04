@@ -52,7 +52,7 @@ const HomeSmoothScroll: React.FC = () => {
             onEnded={() => setClip((current) => Math.min(current + 1, HERO_CLIPS.length - 1))}
             aria-hidden="true"
             tabIndex={-1}
-            className="absolute inset-0 h-full w-full object-cover object-[40%] md:object-center"
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
 
           {/* Keeps the header and the headline readable over any frame */}
