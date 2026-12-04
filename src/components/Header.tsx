@@ -216,8 +216,13 @@ const Header: React.FC = () => {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-5 flex items-center justify-between border-t border-gray-200 pt-4">
-                  <p className="text-sm text-gray-600">Not sure which range fits? We can help you choose.</p>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-sm text-gray-600">Not sure which range fits?</span>
+                    <Link to="/contact" className="btn btn-sm btn-dark" tabIndex={rangesOpen ? 0 : -1}>
+                      We can help you choose
+                    </Link>
+                  </div>
                   <Link to="/designs" className="link-arrow text-sm" tabIndex={rangesOpen ? 0 : -1}>
                     Browse all designs
                   </Link>

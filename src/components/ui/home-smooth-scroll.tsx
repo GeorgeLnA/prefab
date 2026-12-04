@@ -26,31 +26,29 @@ const BUILD_CLIPS = [
   '/hero/build-skandy-120.mp4',
 ];
 const HERO_CLIPS = [FAMILY_CLIP, ...BUILD_CLIPS];
-const HERO_POSTER = '/hero/family-arrival-poster.jpg';
+// Every clip's poster is its own first frame, so nothing changes when it starts moving.
+const posterFor = (src: string) => src.replace(/\.mp4$/, '-poster.jpg');
 
 // After the last build clip, go back to the first build clip (the family plays once).
 const nextClip = (current: number) => (current + 1 < HERO_CLIPS.length ? current + 1 : 1);
 
 const HomeSmoothScroll: React.FC = () => {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videos = useRef<Record<string, HTMLVideoElement | null>>({});
   const [clip, setClip] = useState(0);
+  const [reducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
 
-  // Fetch the next clip in the background so the cut to it is instant.
-  useEffect(() => {
-    const link = document.createElement('link');
-    link.rel = 'prefetch';
-    link.as = 'video';
-    link.href = HERO_CLIPS[nextClip(clip)];
-    document.head.appendChild(link);
-    return () => link.remove();
-  }, [clip]);
+  // Two stacked videos: the one playing, and the next one loaded and waiting underneath
+  // (invisible). When the current clip ends the next is shown on the same frame, so the
+  // cut is seamless. Kept in clip order so React never moves a playing element.
+  const mounted = reducedMotion ? [clip] : [clip, nextClip(clip)].sort((a, b) => a - b);
 
   // The hero stays pinned while the page slides over it. Play only while it can be
   // seen, and never for visitors who asked for reduced motion (they keep the poster).
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const video = videos.current[HERO_CLIPS[clip]];
+    if (!video || reducedMotion) return;
 
     const sync = () => {
       const covered = window.scrollY > window.innerHeight;
@@ -61,25 +59,33 @@ const HomeSmoothScroll: React.FC = () => {
     sync();
     window.addEventListener('scroll', sync, { passive: true });
     return () => window.removeEventListener('scroll', sync);
-  }, [clip]);
+  }, [clip, reducedMotion]);
 
   return (
     <article className="w-full">
         {/* Hero */}
         <section className="on-dark sticky top-0 h-[100svh] min-h-[600px] overflow-hidden bg-gray-950 text-white">
-          <video
-            key={clip}
-            ref={videoRef}
-            src={HERO_CLIPS[clip]}
-            poster={clip === 0 ? HERO_POSTER : undefined}
-            preload="auto"
-            muted
-            playsInline
-            onEnded={() => setClip(nextClip)}
-            aria-hidden="true"
-            tabIndex={-1}
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
+          {mounted.map((index) => {
+            const src = HERO_CLIPS[index];
+            const active = index === clip;
+            return (
+              <video
+                key={src}
+                ref={(element) => {
+                  videos.current[src] = element;
+                }}
+                src={src}
+                poster={posterFor(src)}
+                preload="auto"
+                muted
+                playsInline
+                onEnded={active ? () => setClip(nextClip) : undefined}
+                aria-hidden="true"
+                tabIndex={-1}
+                className={`absolute inset-0 h-full w-full object-cover object-center ${active ? 'opacity-100' : 'opacity-0'}`}
+              />
+            );
+          })}
 
           {/* Keeps the header and the headline readable over any frame */}
           <div
