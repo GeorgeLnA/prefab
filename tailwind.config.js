@@ -61,7 +61,9 @@ export default {
         '2xl': '0 0 0 1px rgb(26 26 24 / 0.08), 0 28px 56px -24px rgb(26 26 24 / 0.34)',
       },
       maxWidth: {
-        site: '1280px',
+        // In rem so the column grows with the root size on large screens (see index.css):
+        // 1408px on laptops, about 1560px at 1920 wide, 1760px at 2560 wide.
+        site: '88rem',
         prose: '68ch',
       },
       letterSpacing: {

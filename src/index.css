@@ -60,12 +60,17 @@
 
 /* ----------------------------------------------------------------------------
    Base
-   Layout concept: pure white pages inside a 1280px column, warm charcoal for dark
+   Layout concept: pure white pages inside an 88rem column, warm charcoal for dark
    bands, brand amber as the single accent. Headings are light and tight,
    labels are small tracked caps, corners are softly rounded.
 ---------------------------------------------------------------------------- */
 @layer base {
   html {
+    /* Everything is sized in rem, so growing the root above 1440px wide scales the
+       whole layout (type, spacing, column width) in proportion on big screens:
+       100% up to 1440px, about 111% at 1920px, 125% at 2560px. Percentages keep the
+       visitor's own browser text-size setting. */
+    font-size: clamp(100%, 67.86% + 0.357vw, 125%);
     background-color: #fff;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
