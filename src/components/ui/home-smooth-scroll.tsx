@@ -9,28 +9,18 @@ import NoBuildPermissionSection from '../NoBuildPermissionSection';
 import Reviews from '../Reviews';
 import { AnimatedButton } from './animated-button';
 
-// The hero plays the family arriving once, then cycles through our houses being put
-// together from their parts, each ending on the real render of that model.
+// The hero plays the family arriving once, then a showcase of our house types on a loop:
+// over a minute of cinematic shots from our own renders, crossfaded, and cut so the loop
+// point is seamless. Phones get a 720p copy of the reel.
 const FAMILY_CLIP = '/hero/family-arrival.mp4';
-const BUILD_CLIPS = [
-  '/hero/house-assembly.mp4', // Modern 95
-  '/hero/build-nordy-35.mp4',
-  '/hero/build-skandy-70.mp4',
-  '/hero/build-modern-120.mp4',
-  '/hero/build-modular-x40.mp4',
-  '/hero/build-bungalow-b60.mp4',
-  '/hero/build-nordy-130.mp4',
-  '/hero/build-smart-s126.mp4',
-  '/hero/build-modern-20.mp4',
-  '/hero/build-modular-x10.mp4',
-  '/hero/build-skandy-120.mp4',
-];
-const HERO_CLIPS = [FAMILY_CLIP, ...BUILD_CLIPS];
+const REEL = '/hero/showcase-reel.mp4';
+const REEL_SMALL = '/hero/showcase-reel-720.mp4';
 // Every clip's poster is its own first frame, so nothing changes when it starts moving.
-const posterFor = (src: string) => src.replace(/\.mp4$/, '-poster.jpg');
-
-// After the last build clip, go back to the first build clip (the family plays once).
-const nextClip = (current: number) => (current + 1 < HERO_CLIPS.length ? current + 1 : 1);
+const POSTERS: Record<string, string> = {
+  [FAMILY_CLIP]: '/hero/family-arrival-poster.jpg',
+  [REEL]: '/hero/showcase-reel-poster.jpg',
+  [REEL_SMALL]: '/hero/showcase-reel-poster.jpg',
+};
 
 const HomeSmoothScroll: React.FC = () => {
   const videos = useRef<Record<string, HTMLVideoElement | null>>({});
@@ -38,11 +28,15 @@ const HomeSmoothScroll: React.FC = () => {
   const [reducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
+  const [smallScreen] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
+  );
+  const HERO_CLIPS = [FAMILY_CLIP, smallScreen ? REEL_SMALL : REEL];
+  const last = HERO_CLIPS.length - 1;
 
-  // Two stacked videos: the one playing, and the next one loaded and waiting underneath
-  // (invisible). When the current clip ends the next is shown on the same frame, so the
-  // cut is seamless. Kept in clip order so React never moves a playing element.
-  const mounted = reducedMotion ? [clip] : [clip, nextClip(clip)].sort((a, b) => a - b);
+  // While the family clip plays, the reel is already loading invisibly underneath, so the
+  // change to it happens on the frame the family clip ends. The reel then loops.
+  const mounted = reducedMotion || clip === last ? [clip] : [clip, clip + 1];
 
   // The hero stays pinned while the page slides over it. Play only while it can be
   // seen, and never for visitors who asked for reduced motion (they keep the poster).
@@ -59,6 +53,7 @@ const HomeSmoothScroll: React.FC = () => {
     sync();
     window.addEventListener('scroll', sync, { passive: true });
     return () => window.removeEventListener('scroll', sync);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clip, reducedMotion]);
 
   return (
@@ -75,11 +70,12 @@ const HomeSmoothScroll: React.FC = () => {
                   videos.current[src] = element;
                 }}
                 src={src}
-                poster={posterFor(src)}
+                poster={POSTERS[src]}
                 preload="auto"
                 muted
                 playsInline
-                onEnded={active ? () => setClip(nextClip) : undefined}
+                loop={index === last}
+                onEnded={active && index < last ? () => setClip(index + 1) : undefined}
                 aria-hidden="true"
                 tabIndex={-1}
                 className={`absolute inset-0 h-full w-full object-cover object-center ${active ? 'opacity-100' : 'opacity-0'}`}
