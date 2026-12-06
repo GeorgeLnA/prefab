@@ -8,8 +8,8 @@ const HomePage: React.FC = () => {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "PREFAB HOMES UK",
-    "url": "https://prefabhomes.co.uk",
-    "logo": "https://prefabhomes.co.uk/sharp_logo_high_res.png",
+    "url": "https://prefabhomes.uk.com",
+    "logo": "https://prefabhomes.uk.com/sharp_logo_high_res.png",
     "description": "High-performance prefab homes engineered for efficiency. Highly energy efficient design, rapid 3-5 day assembly, and sustainable construction.",
     "contactPoint": {
       "@type": "ContactPoint",
@@ -34,10 +34,10 @@ const HomePage: React.FC = () => {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "PREFAB HOMES UK",
-    "url": "https://prefabhomes.co.uk",
+    "url": "https://prefabhomes.uk.com",
     "potentialAction": {
       "@type": "SearchAction",
-      "target": "https://prefabhomes.co.uk/search?q={search_term_string}",
+      "target": "https://prefabhomes.uk.com/search?q={search_term_string}",
       "query-input": "required name=search_term_string"
     }
   };

@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 
-// Design tokens for prefabhomes.co.uk
+// Design tokens for prefabhomes.uk.com
 // Brand amber stays as the single accent. Pages are pure white. Dark bands are a warm
 // charcoal (taken from the black standing-seam cladding in the house renders), which
 // replaces Tailwind's blue-grey so every existing `gray-*` class picks it up.

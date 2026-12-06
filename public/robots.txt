@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://prefabhomes.co.uk/sitemap.xml
+Sitemap: https://prefabhomes.uk.com/sitemap.xml
 
 # Disallow admin and private areas
 Disallow: /admin/

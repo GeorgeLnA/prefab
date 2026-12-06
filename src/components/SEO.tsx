@@ -19,7 +19,7 @@ const SEO: React.FC<SEOProps> = ({
   title = 'Prefab Homes | High-Performance, Energy Efficient, Built in Days',
   description = 'Discover premium prefab homes engineered for efficiency. Highly energy efficient design, rapid 3-5 day assembly, and sustainable construction.',
   image = '/sharp_logo_high_res.png',
-  url = 'https://prefabhomes.co.uk',
+  url = 'https://prefabhomes.uk.com',
   type = 'website',
   noindex = false,
   keywords,
@@ -29,8 +29,8 @@ const SEO: React.FC<SEOProps> = ({
   structuredData,
 }) => {
   const fullTitle = title.includes('Prefab Homes') ? title : `${title} | Prefab Homes`;
-  const fullUrl = url.startsWith('http') ? url : `https://prefabhomes.co.uk${url}`;
-  const fullImage = image.startsWith('http') ? image : `https://prefabhomes.co.uk${image}`;
+  const fullUrl = url.startsWith('http') ? url : `https://prefabhomes.uk.com${url}`;
+  const fullImage = image.startsWith('http') ? image : `https://prefabhomes.uk.com${image}`;
 
   return (
     <Helmet>
