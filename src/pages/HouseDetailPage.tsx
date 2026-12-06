@@ -162,14 +162,14 @@ const HouseDetailPage: React.FC = () => {
     "@type": "Product",
     "name": house.name,
     "description": house.description,
-    "image": `https://prefabhomes.co.uk${house.imageUrl}`,
+    "image": `https://prefabhomes.uk.com${house.imageUrl}`,
     "brand": {
       "@type": "Brand",
       "name": "Prefab Homes"
     },
     "offers": {
       "@type": "Offer",
-      "url": `https://prefabhomes.co.uk/house/${house.slug}`,
+      "url": `https://prefabhomes.uk.com/house/${house.slug}`,
       "priceCurrency": "GBP",
       "price": house.price,
       "availability": house.inStock ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
@@ -210,19 +210,19 @@ const HouseDetailPage: React.FC = () => {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://prefabhomes.co.uk/"
+        "item": "https://prefabhomes.uk.com/"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Gallery",
-        "item": "https://prefabhomes.co.uk/gallery"
+        "item": "https://prefabhomes.uk.com/gallery"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": house.name,
-        "item": `https://prefabhomes.co.uk/house/${house.slug}`
+        "item": `https://prefabhomes.uk.com/house/${house.slug}`
       }
     ]
   };
