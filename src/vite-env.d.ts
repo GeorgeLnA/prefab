@@ -1,13 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_SUPABASE_URL: string;
-  readonly VITE_SUPABASE_ANON_KEY: string;
-  readonly VITE_EMAILJS_PUBLIC_KEY: string;
-  readonly VITE_EMAILJS_SERVICE_ID: string;
-  readonly VITE_EMAILJS_ADMIN_TEMPLATE_ID: string;
-  readonly VITE_EMAILJS_CLIENT_TEMPLATE_ID: string;
-  readonly VITE_ADMIN_EMAIL: string;
+  /** Only for local development: where the API runs, e.g. http://localhost:8787. Empty in production. */
+  readonly VITE_API_URL?: string;
 }
 
 interface ImportMeta {

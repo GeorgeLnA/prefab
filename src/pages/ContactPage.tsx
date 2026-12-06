@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatedButton } from '../components/ui/animated-button';
 import { insertContact } from '../lib/submission-insert';
+import { Honeypot } from '../components/Honeypot';
 import { houseData } from '../data/houses';
 import SEO from '../components/SEO';
 import { buildKeywords } from '../data/seo-keywords';
@@ -18,6 +19,7 @@ const ContactPage: React.FC = () => {
     budget: ''
   });
 
+  const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -40,6 +42,7 @@ const ContactPage: React.FC = () => {
         message: formData.message || undefined,
         projectType: formData.projectType || undefined,
         budget: formData.budget || undefined,
+        honeypot,
       });
       if (error) throw error;
       navigate('/thanks');
@@ -91,6 +94,7 @@ const ContactPage: React.FC = () => {
                 </p>
 
                 <form onSubmit={handleSubmit} className="mt-10 space-y-6">
+                  <Honeypot value={honeypot} onChange={setHoneypot} />
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
                       <label htmlFor="name" className="field-label">

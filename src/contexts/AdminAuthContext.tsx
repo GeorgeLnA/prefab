@@ -1,15 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import {
-  isAdminAuthenticated,
-  setAdminSession,
-  clearAdminSession,
-  checkPassword,
-} from '../lib/admin-auth';
+import { adminLogin, getAdminToken, clearAdminToken, type LoginResult } from '../lib/admin-api';
 
 interface AdminAuthContextValue {
   authenticated: boolean;
   checked: boolean;
-  login: (password: string) => boolean;
+  /** The password is checked on the server; nothing in the browser decides it. */
+  login: (password: string) => Promise<LoginResult>;
   logout: () => void;
 }
 
@@ -20,19 +16,18 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
-    setAuthenticated(isAdminAuthenticated());
+    setAuthenticated(getAdminToken() !== null);
     setChecked(true);
   }, []);
 
-  const login = useCallback((password: string) => {
-    if (!checkPassword(password)) return false;
-    setAdminSession();
-    setAuthenticated(true);
-    return true;
+  const login = useCallback(async (password: string) => {
+    const result = await adminLogin(password);
+    if (result.ok) setAuthenticated(true);
+    return result;
   }, []);
 
   const logout = useCallback(() => {
-    clearAdminSession();
+    clearAdminToken();
     setAuthenticated(false);
   }, []);
 

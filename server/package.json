@@ -1,0 +1,28 @@
+{
+  "name": "prefab-api",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Prefab Homes API: website forms, admin panel and the AI phone line.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.ts",
+    "dev": "node --disable-warning=ExperimentalWarning dev/preview.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"test/*.test.ts\"",
+    "test:wire": "TEST_DB=wire node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/api.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.3",
+    "postgres": "^4.2.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "typescript": "^7.0.2"
+  }
+}

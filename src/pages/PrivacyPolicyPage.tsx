@@ -19,7 +19,7 @@ const PrivacyPolicyPage: React.FC = () => {
           title="Privacy Policy"
           lead="Your privacy is important to us. This policy explains how we collect, use, and protect your personal information."
         >
-          <p className="text-sm text-white/60">Last updated: January 2025</p>
+          <p className="text-sm text-white/60">Last updated: December 2026</p>
         </PageHero>
 
       {/* Content Section */}
@@ -103,13 +103,42 @@ const PrivacyPolicyPage: React.FC = () => {
               personal information from children under 16.
             </p>
 
-            <h2>9. Changes to This Policy</h2>
+            <h2>9. Phone Calls and Our AI Assistant</h2>
+            <p>
+              Calls to our phone line are answered by an AI assistant, and you are told this at the
+              start of the call. The assistant answers general questions and takes your details so
+              that a member of our team can call you back. You can ask it for a call back from a
+              person at any time.
+            </p>
+            <p>
+              Calls are recorded and transcribed. We use the recording, the transcript and a written
+              summary to deal with your enquiry, to keep a record of what was discussed, and to check
+              and improve the service. We do this on the basis of our legitimate interest in answering
+              and following up enquiries.
+            </p>
+            <ul>
+              <li>
+                Call audio and transcripts are processed for us by our telephone and voice AI
+                providers, currently Twilio and ElevenLabs, and by the AI model providers they use.
+              </li>
+              <li>Recordings are kept for up to 90 days and then deleted.</li>
+              <li>
+                Transcripts, summaries and the details you give are kept for as long as we need them
+                to deal with your enquiry or project.
+              </li>
+              <li>
+                You can ask us for a copy of a call or to delete it by contacting us using the
+                details below.
+              </li>
+            </ul>
+
+            <h2>10. Changes to This Policy</h2>
             <p>
               We may update this privacy policy from time to time. We will notify you of any 
               significant changes by posting the new policy on our website.
             </p>
 
-            <h2>10. Contact Us</h2>
+            <h2>11. Contact Us</h2>
             <p>
               If you have any questions about this privacy policy or our data practices, please contact us:
             </p>

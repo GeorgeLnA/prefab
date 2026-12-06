@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { insertQuote, insertFloorPlan } from '../lib/submission-insert';
+import { Honeypot } from './Honeypot';
 import type { RequestModalParams } from '../types/submissions';
 
 interface RequestFormModalProps {
@@ -15,6 +16,7 @@ export function RequestFormModal({ params, onClose }: RequestFormModalProps) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -34,7 +36,7 @@ export function RequestFormModal({ params, onClose }: RequestFormModalProps) {
     e.preventDefault();
     setError('');
     setSubmitting(true);
-    const payload = { name, email, phone, message, source_slug: sourceSlug ?? undefined, context: context ?? undefined };
+    const payload = { name, email, phone, message, source_slug: sourceSlug ?? undefined, context: context ?? undefined, honeypot };
     try {
       const { error: err } = requestType === 'floor_plan'
         ? await insertFloorPlan(payload)
@@ -79,6 +81,7 @@ export function RequestFormModal({ params, onClose }: RequestFormModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5 px-5 py-6 sm:px-8 sm:py-7">
+          <Honeypot value={honeypot} onChange={setHoneypot} />
           <div>
             <label htmlFor="request-name" className="field-label">
               Name *

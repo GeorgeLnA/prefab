@@ -4,6 +4,7 @@ import SEO from '../components/SEO';
 import PageHero from '../components/PageHero';
 import { AnimatedButton } from '../components/ui/animated-button';
 import { insertReview } from '../lib/submission-insert';
+import { Honeypot } from '../components/Honeypot';
 import { houseRanges, modularRange } from '../data/ranges';
 
 const STAR = 'M12 2.5l2.95 6.2 6.8.82-5.02 4.67 1.3 6.71L12 17.6l-6.03 3.3 1.3-6.71L2.25 9.52l6.8-.82L12 2.5z';
@@ -21,6 +22,7 @@ const ReviewPage: React.FC = () => {
   const [area, setArea] = useState('');
   const [showAs, setShowAs] = useState<'anonymous' | 'first_name'>('anonymous');
   const [consent, setConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -34,7 +36,7 @@ const ReviewPage: React.FC = () => {
     setError(null);
     setSubmitting(true);
     try {
-      const { error: submitError } = await insertReview({ name, email, rating, text, house, area, showAs });
+      const { error: submitError } = await insertReview({ name, email, rating, text, house, area, showAs, honeypot });
       if (submitError) throw submitError;
       setSent(true);
       window.scrollTo({ top: 0 });
@@ -75,6 +77,7 @@ const ReviewPage: React.FC = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="max-w-2xl space-y-8" noValidate={false}>
+              <Honeypot value={honeypot} onChange={setHoneypot} />
               {/* Rating */}
               <fieldset>
                 <legend className="field-label">Your rating</legend>

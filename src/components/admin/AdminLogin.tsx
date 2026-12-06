@@ -12,14 +12,14 @@ export function AdminLogin({ className }: AdminLoginProps) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    if (login(password)) {
-      setLoading(false);
-    } else {
-      setError('Invalid password');
+    const result = await login(password);
+    // On success this form unmounts, so only the failure path touches state.
+    if (!result.ok) {
+      setError(result.message);
       setLoading(false);
     }
   };
@@ -50,7 +50,7 @@ export function AdminLogin({ className }: AdminLoginProps) {
           disabled={loading}
           className="w-full bg-primary text-black px-4 py-3 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 touch-manipulation"
         >
-          Log in
+          {loading ? 'Checking…' : 'Log in'}
         </button>
       </form>
     </div>

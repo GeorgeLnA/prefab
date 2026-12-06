@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Submission, SubmissionUpdate } from '../../types/submissions';
 import { useSubmissions } from '../../hooks/useSubmissions';
+import { AdminApiError } from '../../lib/admin-api';
 import { EditSubmissionModal } from './EditSubmissionModal';
 import { cn } from '../../lib/utils';
 
@@ -16,25 +17,24 @@ function formatDate(iso: string) {
   }
 }
 
+// Same badge system as the Calls tab: amber for a review, an outline for project requests, grey otherwise.
 function FormTypeBadge({ formType }: { formType: string }) {
-  const colors: Record<string, string> = {
-    contact: 'bg-blue-100 text-blue-800',
-    design_request: 'bg-amber-100 text-amber-800',
-    quote: 'bg-green-100 text-green-800',
-    floor_plan: 'bg-purple-100 text-purple-800',
-    review: 'bg-primary text-gray-900',
-  };
-  const c = colors[formType] ?? 'bg-gray-100 text-gray-800';
+  const c =
+    formType === 'review'
+      ? 'bg-primary text-gray-900'
+      : formType === 'contact'
+        ? 'bg-gray-100 text-gray-700'
+        : 'border border-gray-900 text-gray-900';
   return (
     <span
-      className={cn('inline-block px-2 py-0.5 rounded text-xs font-medium', c)}
+      className={cn('inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-medium', c)}
     >
       {formType.replace('_', ' ')}
     </span>
   );
 }
 
-export function SubmissionsList() {
+export function SubmissionsList({ onSessionEnded }: { onSessionEnded: () => void }) {
   const {
     submissions,
     loading,
@@ -42,23 +42,33 @@ export function SubmissionsList() {
     refetch,
     update,
     remove,
-  } = useSubmissions();
+  } = useSubmissions(onSessionEnded);
   const [editing, setEditing] = useState<Submission | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const handleDelete = async (s: Submission) => {
     if (!window.confirm(`Delete submission from ${s.name}?`)) return;
     setDeleting(s.id);
+    setActionError(null);
     try {
       await remove(s.id);
       refetch();
+    } catch (e) {
+      if (e instanceof AdminApiError && e.status === 401) return onSessionEnded();
+      setActionError(e instanceof Error ? e.message : 'The submission could not be deleted.');
     } finally {
       setDeleting(null);
     }
   };
 
   const handleSave = async (id: string, updates: SubmissionUpdate) => {
-    await update(id, updates);
+    try {
+      await update(id, updates);
+    } catch (e) {
+      if (e instanceof AdminApiError && e.status === 401) onSessionEnded();
+      throw e;
+    }
     setEditing(null);
     refetch();
   };
@@ -96,6 +106,11 @@ export function SubmissionsList() {
 
   return (
     <>
+      {actionError && (
+        <p className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+          {actionError}
+        </p>
+      )}
       {/* Mobile: cards */}
       <div className="md:hidden space-y-3 p-4">
         {submissions.map((s) => (

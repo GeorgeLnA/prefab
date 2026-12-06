@@ -11,3 +11,11 @@ image-originals
 hero-film
 .claude
 .DS_Store
+
+# Phone assistant: local state written by the set-up script
+voice-agent/.state.json
+supabase/.temp
+
+# Server settings and local backups (never committed)
+deploy/.env
+deploy/backups/

@@ -1,0 +1,38 @@
+# Caddy serves the website and passes /api/* to the API. For a real domain it gets and renews
+# the HTTPS certificate by itself; the domain's DNS must point at this server first.
+#
+# SITE_ADDRESS (deploy/.env), for example:
+#   prefabhomes.uk.com, www.prefabhomes.uk.com     the live site
+#   http://localhost                             trying the whole stack on your own computer
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		root * /srv/site
+		# The site is a single-page app: any path that is not a file is the app.
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	# Built files have a hash in their name, so they can be cached for a year.
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	log {
+		output stdout
+		format console
+	}
+}

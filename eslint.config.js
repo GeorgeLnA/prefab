@@ -24,5 +24,10 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
     },
+  },
+  // The API runs on Node, not in the browser.
+  {
+    files: ['server/**/*.ts'],
+    languageOptions: { globals: globals.node },
   }
 );

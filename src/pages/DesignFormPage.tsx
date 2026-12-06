@@ -3,6 +3,7 @@ import { focalFor } from '../data/focal';
 import { useNavigate } from 'react-router-dom';
 import { houseData, getHousesByCategory } from '../data/houses';
 import { insertDesignRequest } from '../lib/submission-insert';
+import { Honeypot } from '../components/Honeypot';
 import SEO from '../components/SEO';
 import PageHero from '../components/PageHero';
 import FilterChips from '../components/series/FilterChips';
@@ -99,6 +100,7 @@ const DesignFormPage: React.FC = () => {
   }, [step]);
 
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const nextStepLabels: Record<number, string> = {
@@ -122,6 +124,7 @@ const DesignFormPage: React.FC = () => {
         message: [formData.additionalComments, formData.specialRequirements].filter(Boolean).join('\n\n') || undefined,
         budget: formData.budget || undefined,
         payload: formData as unknown as Record<string, unknown>,
+        honeypot,
       });
       if (error) throw error;
       navigate('/thanks');
@@ -426,6 +429,7 @@ const DesignFormPage: React.FC = () => {
               {step === 5 && (
                 <div>
                   {stepHeading('Contact Information', 'How can we reach you?')}
+                  <Honeypot value={honeypot} onChange={setHoneypot} />
 
                   <div className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div>
