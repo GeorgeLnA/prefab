@@ -101,7 +101,13 @@ const Footer: React.FC = () => {
 
         {/* Bottom bar */}
         <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-sm text-white/60 md:flex-row md:items-center md:justify-between">
-          <p>&copy; {new Date().getFullYear()} Prefab Homes. All rights reserved.</p>
+          <div className="space-y-1">
+            <p>&copy; {new Date().getFullYear()} Prefab Homes Ltd. All rights reserved.</p>
+            <p className="text-xs text-white/50">
+              Registered in England and Wales, company number 14406392. Registered office: 5 Williams Road,
+              Upper Heyford, Bicester OX25 5AX.
+            </p>
+          </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {LEGAL.map((item) => (
               <li key={item.to}>
