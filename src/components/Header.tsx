@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
 import { useGSAP } from '@gsap/react';
 import { AnimatedButton } from './ui/animated-button';
 import { houseRanges, modularRange, formatPrice } from '../data/ranges';
 import { focalFor } from '../data/focal';
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, CustomEase);
+// The same curve as Tailwind's ease-out-quint, which the buttons and the header bar use
+const OUT_QUINT = CustomEase.create('outQuint', '0.22,1,0.36,1');
 
 const NAV_LINKS = [
   { label: 'Проєкти', to: '/designs' },
@@ -18,8 +21,9 @@ const NAV_LINKS = [
 
 const RANGE_PATHS = ['/skandy-nordy', '/skandy', '/modern', '/modular', '/modern-b', '/smart', '/bungalow', '/lounge'];
 
-// Opens a menu by playing its timeline from the start, closes it with its own short exit.
-// Opening again mid-exit runs the exit back and lets the open timeline finish from where it paused.
+// Opens a menu by playing its timeline from the start, closes it with its own exit. Opening again
+// mid-exit glides back to open from wherever the exit has got to, on the same curve, rather than
+// jumping or running the exit backwards. `closing` holds whichever exit or glide-back is running.
 function toggleMenu(
   open: boolean,
   tl: gsap.core.Timeline | null,
@@ -29,16 +33,26 @@ function toggleMenu(
   if (!tl) return;
   const exit = closing.current;
   if (open) {
-    if (exit?.isActive()) {
-      exit.eventCallback('onReverseComplete', () => {
-        tl.play();
-      });
-      exit.reverse();
-      return;
-    }
+    const midExit = exit?.isActive() ?? false;
     exit?.kill();
     closing.current = null;
-    tl.play(0);
+    if (!midExit) {
+      tl.play(0);
+      return;
+    }
+    const back = gsap.timeline({
+      onComplete: () => {
+        tl.progress(1).pause();
+        closing.current = null;
+      },
+    });
+    (tl.getChildren(false, true, false) as gsap.core.Tween[]).forEach((tween) => {
+      const end: gsap.TweenVars = { ...tween.vars, duration: 0.3, ease: OUT_QUINT };
+      delete end.startAt;
+      delete end.stagger;
+      back.to(tween.targets(), end, 0);
+    });
+    closing.current = back;
     return;
   }
   if (tl.progress() === 0 && !tl.isActive()) return; // already closed
@@ -77,9 +91,9 @@ const Header: React.FC = () => {
   const allRanges = [...houseRanges, modularRange];
   const onRangePage = RANGE_PATHS.some((path) => location.pathname.startsWith(path));
 
-  // Both menus open on a GSAP timeline built once (each comes in as one piece: the panel fades and
-  // settles a few pixels, the mobile sheet slides in) and close on a quicker exit of their own. Coming back while a menu is closing runs that exit back, so a quick
-  // in-and-out never jumps. Reduced motion gets a plain fade.
+  // Both menus open on a GSAP timeline built once and close on an exit of their own. The house types
+  // island moves like the button hover: it rises in from below as it fades in, and leaves upward.
+  // The mobile sheet slides in as one piece. Reduced motion gets a plain fade.
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(
@@ -93,9 +107,9 @@ const Header: React.FC = () => {
         if (panel) {
           const q = gsap.utils.selector(panel);
           const tl = gsap.timeline({ paused: true });
-          tl.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0.15 : 0.2, ease: 'power2.out' }, 0);
+          tl.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0.15 : 0.3, ease: OUT_QUINT }, 0);
           if (!reduce) {
-            tl.fromTo(q('[data-anim="card"]'), { y: -6 }, { y: 0, duration: 0.45, ease: 'expo.out' }, 0);
+            tl.fromTo(q('[data-anim="card"]'), { y: 16 }, { y: 0, duration: 0.3, ease: OUT_QUINT }, 0);
           }
           if (openState.current.ranges) tl.progress(1);
           rangesTl.current = tl;
@@ -139,9 +153,9 @@ const Header: React.FC = () => {
     toggleMenu(rangesOpen, rangesTl.current, rangesClosing, () => {
       const exit = gsap.timeline();
       if (!reduceMotion.current) {
-        exit.to(panel?.querySelector('[data-anim="card"]') ?? [], { y: -4, duration: 0.15, ease: 'power1.in' }, 0);
+        exit.to(panel?.querySelector('[data-anim="card"]') ?? [], { y: -12, duration: 0.3, ease: OUT_QUINT }, 0);
       }
-      return exit.to(panel, { autoAlpha: 0, duration: 0.15, ease: 'power1.in' }, 0);
+      return exit.to(panel, { autoAlpha: 0, duration: reduceMotion.current ? 0.15 : 0.3, ease: OUT_QUINT }, 0);
     });
   }, [rangesOpen]);
 
