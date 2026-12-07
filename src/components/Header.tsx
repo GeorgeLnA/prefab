@@ -77,8 +77,8 @@ const Header: React.FC = () => {
   const allRanges = [...houseRanges, modularRange];
   const onRangePage = RANGE_PATHS.some((path) => location.pathname.startsWith(path));
 
-  // Both menus open on a GSAP timeline built once (panel settles, tiles rise in turn) and close on a
-  // short exit of their own. Coming back while a menu is closing runs that exit back, so a quick
+  // Both menus open on a GSAP timeline built once (each comes in as one piece: the panel fades and
+  // settles a few pixels, the mobile sheet slides in) and close on a quicker exit of their own. Coming back while a menu is closing runs that exit back, so a quick
   // in-and-out never jumps. Reduced motion gets a plain fade.
   useGSAP(() => {
     const mm = gsap.matchMedia();
@@ -93,32 +93,9 @@ const Header: React.FC = () => {
         if (panel) {
           const q = gsap.utils.selector(panel);
           const tl = gsap.timeline({ paused: true });
-          tl.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0.15 : 0.3, ease: 'power1.out' }, 0);
+          tl.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0.15 : 0.2, ease: 'power2.out' }, 0);
           if (!reduce) {
-            tl.fromTo(
-              q('[data-anim="card"]'),
-              { y: -14, scale: 0.985, transformOrigin: '50% 0%' },
-              { y: 0, scale: 1, duration: 0.75, ease: 'expo.out' },
-              0,
-            )
-              .fromTo(
-                q('[data-anim="tile"]'),
-                { y: 18, autoAlpha: 0 },
-                { y: 0, autoAlpha: 1, duration: 0.6, ease: 'power3.out', stagger: 0.055 },
-                0.06,
-              )
-              .fromTo(
-                q('[data-anim="img"]'),
-                { scale: 1.1 },
-                { scale: 1, duration: 1.1, ease: 'expo.out', stagger: 0.055 },
-                0.06,
-              )
-              .fromTo(
-                q('[data-anim="foot"]'),
-                { y: 8, autoAlpha: 0 },
-                { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' },
-                0.24,
-              );
+            tl.fromTo(q('[data-anim="card"]'), { y: -6 }, { y: 0, duration: 0.45, ease: 'expo.out' }, 0);
           }
           if (openState.current.ranges) tl.progress(1);
           rangesTl.current = tl;
@@ -132,18 +109,13 @@ const Header: React.FC = () => {
           tl.fromTo(mobile, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0).fromTo(
             q('[data-anim="backdrop"]'),
             { opacity: 0 },
-            { opacity: 1, duration: reduce ? 0.15 : 0.4, ease: 'power1.out' },
+            { opacity: 1, duration: reduce ? 0.15 : 0.3, ease: 'power1.out' },
             0,
           );
           if (reduce) {
             tl.fromTo(q('[data-anim="sheet"]'), { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0);
           } else {
-            tl.fromTo(q('[data-anim="sheet"]'), { xPercent: 100 }, { xPercent: 0, duration: 0.7, ease: 'expo.out' }, 0).fromTo(
-              q('[data-anim="m-item"]'),
-              { y: 16, autoAlpha: 0 },
-              { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', stagger: { amount: 0.28 } },
-              0.12,
-            );
+            tl.fromTo(q('[data-anim="sheet"]'), { xPercent: 100 }, { xPercent: 0, duration: 0.5, ease: 'expo.out' }, 0);
           }
           if (openState.current.mobile) tl.progress(1);
           mobileTl.current = tl;
@@ -167,9 +139,9 @@ const Header: React.FC = () => {
     toggleMenu(rangesOpen, rangesTl.current, rangesClosing, () => {
       const exit = gsap.timeline();
       if (!reduceMotion.current) {
-        exit.to(panel?.querySelector('[data-anim="card"]') ?? [], { y: -8, duration: 0.22, ease: 'power2.in' }, 0);
+        exit.to(panel?.querySelector('[data-anim="card"]') ?? [], { y: -4, duration: 0.15, ease: 'power1.in' }, 0);
       }
-      return exit.to(panel, { autoAlpha: 0, duration: 0.2, ease: 'power1.in' }, 0);
+      return exit.to(panel, { autoAlpha: 0, duration: 0.15, ease: 'power1.in' }, 0);
     });
   }, [rangesOpen]);
 
@@ -184,10 +156,10 @@ const Header: React.FC = () => {
           sheet,
           reduceMotion.current
             ? { opacity: 0, duration: 0.15 }
-            : { xPercent: 100, duration: 0.34, ease: 'power2.in' },
+            : { xPercent: 100, duration: 0.28, ease: 'power2.in' },
           0,
         )
-        .to(backdrop, { opacity: 0, duration: 0.28, ease: 'power1.in' }, 0.04)
+        .to(backdrop, { opacity: 0, duration: 0.22, ease: 'power1.in' }, 0.04)
         .set(mobile, { autoAlpha: 0 });
     });
   }, [mobileMenuOpen]);
@@ -363,19 +335,17 @@ const Header: React.FC = () => {
               <div data-anim="card" className="rounded-2xl bg-white p-5 shadow-2xl will-change-transform">
                 <ul className="grid grid-cols-4 gap-5">
                   {allRanges.map((range) => (
-                    <li key={range.name} data-anim="tile">
+                    <li key={range.name}>
                       <Link to={range.path} className="group block" tabIndex={rangesOpen ? 0 : -1}>
                         <div className="aspect-[3/2] overflow-hidden rounded-xl bg-gray-100">
-                          <div data-anim="img" className="h-full w-full">
-                            <img
-                              src={range.image}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              className="h-full w-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.04]"
-                              style={{ objectPosition: focalFor(range.image) }}
-                            />
-                          </div>
+                          <img
+                            src={range.image}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out-quint group-hover:scale-[1.03]"
+                            style={{ objectPosition: focalFor(range.image) }}
+                          />
                         </div>
                         <div className="mt-3 flex items-baseline justify-between gap-3">
                           <span className="text-base font-semibold text-gray-900">{range.name}</span>
@@ -387,7 +357,7 @@ const Header: React.FC = () => {
                     </li>
                   ))}
                 </ul>
-                <div data-anim="foot" className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
                   <p className="text-sm text-gray-600">
                     Not sure which range fits?{' '}
                     <Link
@@ -439,12 +409,12 @@ const Header: React.FC = () => {
           </div>
 
           <div className="flex-1 overflow-y-auto px-5 py-6" data-lenis-prevent>
-            <p data-anim="m-item" className="eyebrow mb-3">
+            <p className="eyebrow mb-3">
               House types
             </p>
             <ul className="grid grid-cols-2 gap-3">
               {allRanges.map((range) => (
-                <li key={range.name} data-anim="m-item">
+                <li key={range.name}>
                   <Link to={range.path} className="block" tabIndex={mobileMenuOpen ? 0 : -1}>
                     <div className="aspect-[3/2] overflow-hidden rounded-xl bg-gray-100">
                       <img
@@ -464,7 +434,7 @@ const Header: React.FC = () => {
 
             <ul className="mt-8 border-t border-gray-200">
               {[{ label: 'Home', to: '/' }, ...NAV_LINKS, { label: 'About', to: '/about' }, { label: 'FAQ', to: '/faq' }].map((link) => (
-                <li key={link.to} data-anim="m-item" className="border-b border-gray-200">
+                <li key={link.to} className="border-b border-gray-200">
                   <Link
                     to={link.to}
                     className="flex items-center justify-between py-4 text-lg font-medium text-gray-900"
@@ -480,7 +450,7 @@ const Header: React.FC = () => {
             </ul>
           </div>
 
-          <div data-anim="m-item" className="shrink-0 border-t border-gray-200 p-5">
+          <div className="shrink-0 border-t border-gray-200 p-5">
             <AnimatedButton asLink href="/contact" variant="primary" size="lg" className="w-full">
               Schedule Consultation
             </AnimatedButton>
