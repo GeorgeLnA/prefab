@@ -13,7 +13,7 @@ const HomePage: React.FC = () => {
     "description": "High-performance prefab homes engineered for efficiency. Highly energy efficient design, rapid 3-5 day assembly, and sustainable construction.",
     "contactPoint": {
       "@type": "ContactPoint",
-      "telephone": "+44 7495788669",
+      "telephone": "+44 1865 900578",
       "contactType": "Customer Service",
       "email": "prefabhomes.uk@gmail.com",
       "areaServed": "GB",

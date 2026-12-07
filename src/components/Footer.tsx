@@ -78,8 +78,8 @@ const Footer: React.FC = () => {
             <h2 className="eyebrow mb-5 text-primary">Contact</h2>
             <ul className="space-y-3">
               <li>
-                <a href="tel:+447495788669" className="tabular text-lg font-semibold text-white transition-colors duration-200 hover:text-primary">
-                  +44 7495788669
+                <a href="tel:+441865900578" className="tabular text-lg font-semibold text-white transition-colors duration-200 hover:text-primary">
+                  01865 900578
                 </a>
               </li>
               <li>

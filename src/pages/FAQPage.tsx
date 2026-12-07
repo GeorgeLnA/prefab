@@ -212,8 +212,8 @@ const FAQPage: React.FC = () => {
               <AnimatedButton asLink href="/contact" variant="primary">
                 Contact Our Experts
               </AnimatedButton>
-              <a href="tel:+447495788669" className="btn btn-outline tabular">
-                Call +44 7495788669
+              <a href="tel:+441865900578" className="btn btn-outline tabular">
+                Call 01865 900578
               </a>
             </div>
           </div>

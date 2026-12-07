@@ -145,7 +145,7 @@ const TermsOfServicePage: React.FC = () => {
             </p>
             <div className="mt-6 space-y-2 rounded-xl border border-gray-200 p-6">
               <div><strong>Email:</strong> prefabhomes.uk@gmail.com</div>
-              <div><strong>Phone:</strong> +44 7495788669</div>
+              <div><strong>Phone:</strong> 01865 900578</div>
               <div><strong>Address:</strong> Prefab Homes Ltd, 5 Williams Road, Upper Heyford, Bicester, Oxfordshire OX25 5AX</div>
             </div>
           </div>
