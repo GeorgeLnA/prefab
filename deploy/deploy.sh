@@ -31,18 +31,25 @@ RSYNC=(rsync -az --delete -e "$SSH")
 "${RSYNC[@]}" dist/ "$TARGET:/opt/prefab/dist/"
 "${RSYNC[@]}" --exclude node_modules --exclude dev --exclude test server/ "$TARGET:/opt/prefab/server/"
 "${RSYNC[@]}" --exclude .env --exclude .env.example --exclude backups --exclude scripts deploy/ "$TARGET:/opt/prefab/deploy/"
-rsync -az -e "$SSH" --chmod=F600 "$TMP_ENV" "$TARGET:/opt/prefab/deploy/.env"
+# The temp file is already 600 and -a keeps that. (macOS ships openrsync, which has no --chmod.)
+rsync -az -e "$SSH" "$TMP_ENV" "$TARGET:/opt/prefab/deploy/.env"
+$SSH "$TARGET" 'chmod 600 /opt/prefab/deploy/.env'
 
 echo "== Starting"
 $SSH "$TARGET" 'cd /opt/prefab/deploy && mkdir -p backups && docker compose up -d --build --remove-orphans && docker image prune -f >/dev/null'
 
 echo "== Checking ${PUBLIC_URL}/api/health"
+# Look for the API's own answer: a host that sends its homepage for every address (as the old
+# hosting does) would otherwise pass. Usually the domain isn't pointing at this server yet.
 for i in $(seq 1 30); do
-  if curl -fsS "${PUBLIC_URL}/api/health" >/dev/null 2>&1; then
+  if curl -fsS "${PUBLIC_URL}/api/health" 2>/dev/null | grep -q '"ok":true'; then
     echo "The site is up: ${PUBLIC_URL}"
     exit 0
   fi
   sleep 4
 done
-echo "The site did not answer yet. On the server: cd /opt/prefab/deploy && docker compose logs --tail 50" >&2
+DOMAIN="$(echo "$PUBLIC_URL" | sed -E 's#^https?://##; s#/.*##')"
+echo "The site did not answer yet." >&2
+echo "  Does the domain point here? dig +short $DOMAIN should show $HOST." >&2
+echo "  On the server: cd /opt/prefab/deploy && docker compose logs --tail 50" >&2
 exit 1
