@@ -258,10 +258,10 @@ const ContactPage: React.FC = () => {
                       <h3 className="eyebrow mb-1.5">Call Us</h3>
                       <div>
                         <a
-                          href="tel:+447495788669"
+                          href="tel:+441865900578"
                           className="tabular text-lg font-semibold text-gray-900 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:decoration-gray-900"
                         >
-                          +44 7495788669
+                          01865 900578
                         </a>
                         <p className="mt-2 text-sm text-gray-600">Monday - Friday: 8:00 AM - 6:00 PM</p>
                       </div>
