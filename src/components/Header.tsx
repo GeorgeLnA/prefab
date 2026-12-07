@@ -65,7 +65,7 @@ function toggleMenu(
 }
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `relative py-2 text-[0.9375rem] font-medium transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:bg-primary after:transition-transform after:duration-300 after:ease-out-quint ${
+  `relative py-2 text-sm font-medium xl:text-[0.9375rem] transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:bg-primary after:transition-transform after:duration-300 after:ease-out-quint ${
     isActive ? 'text-gray-900 after:scale-x-100' : 'text-gray-600 after:scale-x-0 hover:text-gray-900 hover:after:scale-x-100'
   }`;
 
@@ -279,21 +279,21 @@ const Header: React.FC = () => {
                 <img src="/sharp_logo_high_res.png" alt="" className="h-9 w-9 rounded-sm" width={36} height={36} />
                 <span className="flex flex-col leading-none">
                   <span className="text-[0.9375rem] font-medium tracking-[0.06em] text-gray-900">PREFAB HOMES</span>
-                  <span className="mt-1 hidden text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-gray-500 sm:block">
+                  <span className="mt-1 hidden text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-gray-500 sm:block lg:hidden xl:block">
                     Engineered for efficiency
                   </span>
                 </span>
               </Link>
 
               {/* Desktop navigation */}
-              <ul className="hidden items-center gap-7 lg:flex xl:gap-9">
+              <ul className="hidden items-center gap-5 lg:flex xl:gap-9">
                 <li onMouseEnter={openRanges} onMouseLeave={closeRangesSoon}>
                   <button
                     type="button"
                     onClick={openRanges}
                     aria-expanded={rangesOpen}
                     aria-controls="house-types-menu"
-                    className={`${navLinkClass({ isActive: onRangePage || rangesOpen })} inline-flex items-center gap-1.5`}
+                    className={`${navLinkClass({ isActive: onRangePage || rangesOpen })} inline-flex items-center gap-1.5 whitespace-nowrap`}
                   >
                     House Types
                     <svg
