@@ -198,26 +198,26 @@ export function CallDetailModal({ id, onClose, onChanged, onSessionEnded }: Prop
               <Section title="Contact">
                 <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs text-gray-500">Call back on</dt>
-                    <dd className="tabular text-gray-900">
-                      {callbackNumber ? (
-                        <a href={`tel:${callbackNumber}`} className="font-semibold underline decoration-primary decoration-2 underline-offset-4">
-                          {callbackNumber}
-                        </a>
-                      ) : (
-                        'Number withheld'
-                      )}
-                    </dd>
-                  </div>
-                  <div>
                     <dt className="text-xs text-gray-500">Email</dt>
                     <dd className="break-words text-gray-900">
                       {call.caller_email ? (
-                        <a href={`mailto:${call.caller_email}`} className="underline underline-offset-4">
+                        <a href={`mailto:${call.caller_email}`} className="font-semibold underline decoration-primary decoration-2 underline-offset-4">
                           {call.caller_email}
                         </a>
                       ) : (
                         'Not given'
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-gray-500">Phone</dt>
+                    <dd className="tabular text-gray-900">
+                      {callbackNumber ? (
+                        <a href={`tel:${callbackNumber}`} className="underline underline-offset-4">
+                          {callbackNumber}
+                        </a>
+                      ) : (
+                        'Number withheld'
                       )}
                     </dd>
                   </div>

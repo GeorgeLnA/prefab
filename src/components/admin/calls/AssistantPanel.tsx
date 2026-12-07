@@ -195,7 +195,7 @@ export function AssistantPanel({ onSessionEnded }: { onSessionEnded: () => void 
 
       <Block
         title="Handing a call to a person"
-        intro="When this is on and the office is open, the assistant can put a caller through to the number below. Otherwise it takes the details and promises a call back."
+        intro="When this is on and the office is open, the assistant can put a caller through to the number below. Otherwise it takes the details and says the team will reply by email."
       >
         <label className="flex items-center gap-3 text-sm text-gray-900">
           <input
@@ -222,7 +222,7 @@ export function AssistantPanel({ onSessionEnded }: { onSessionEnded: () => void 
         </div>
       </Block>
 
-      <Block title="Opening hours" intro="UK time. Outside these hours the assistant still answers, and tells callers when the team will call back.">
+      <Block title="Opening hours" intro="UK time. Outside these hours the assistant still answers, and tells callers the team will reply by email.">
         <ul className="max-w-md divide-y divide-gray-100 border-y border-gray-100">
           {DAYS.map(([key, label]) => {
             const day = settings.hours[key];

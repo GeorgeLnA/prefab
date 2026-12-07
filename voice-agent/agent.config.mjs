@@ -8,16 +8,17 @@ export default {
   // The name the assistant gives itself. Replaces %NAME% in prompt.md and the greeting.
   assistantName: 'Amelia',
 
-  // The first thing every caller hears, and it cannot be talked over. ElevenLabs' terms
-  // require telling callers they are speaking to an AI, that the call is recorded and that
-  // service providers process it, before the conversation starts. Keep all three if you reword
-  // it, and keep it short: callers cannot interrupt it, so every extra word is dead time.
+  // The first thing every caller hears, and it cannot be talked over. ElevenLabs' Agents terms
+  // require telling callers, before the conversation starts, that they are speaking to an AI
+  // and that the call is recorded and processed by service providers; leaving it out risks the
+  // account being suspended. Keep both if you reword it, and keep it short: callers cannot
+  // interrupt it, so every extra word is dead time.
   firstMessage:
-    "Hi, Prefab Homes, you're speaking to %NAME%, the AI assistant here. Just so you know, calls are recorded and shared with our service providers. What can I do for you?",
+    "Hi, my name's %NAME%, I'm with Prefab Homes. Just so you know, I'm an AI, and calls are recorded and shared with our service providers. How can I help you today?",
 
   // Said if a call reaches the time limit below.
   maxDurationMessage:
-    "I'm sorry, I have to wrap up this call now. Someone from the team will ring you back to carry on. Goodbye.",
+    "I'm so sorry, I'm going to have to stop there. The team will pick this up with you by email. Thanks for calling, bye for now.",
   maxDurationSeconds: 900,
 
   // How the assistant listens, thinks and speaks.
@@ -113,14 +114,15 @@ export default {
   // server (server/src/calls.ts) and the admin panel: rename with care.
   dataCollection: {
     caller_name: { type: 'string', description: "The caller's name as they gave it. Empty if they did not give one." },
+    caller_email: {
+      type: 'string',
+      description:
+        "The caller's email address exactly as confirmed when read back, in lower case. The team replies by email, so this is the main contact detail. Empty if not given.",
+    },
     callback_number: {
       type: 'string',
       description:
-        'The phone number the caller said is best to reach them on, digits only with country code if given. Empty if they confirmed the number they called from, or gave no number.',
-    },
-    caller_email: {
-      type: 'string',
-      description: "The caller's email address exactly as confirmed when read back, in lower case. Empty if not given.",
+        'Only if the caller gave a different phone number from the one they called from (usually because they have no email): that number, digits only with country code if given. Otherwise empty.',
     },
     caller_type: {
       type: 'string',
@@ -135,7 +137,7 @@ export default {
     reason_for_call: { type: 'string', description: 'Why they called, in one plain sentence.' },
     wants: {
       type: 'string',
-      description: 'What the caller asked the team to do: for example a call back, a quote, a brochure, floor plans or a visit. Empty if nothing.',
+      description: 'What the caller asked the team to do: for example an email reply, a quote, a brochure, floor plans or a visit. Empty if nothing.',
     },
     house_interest: { type: 'string', description: 'The range, model, number of bedrooms or size of home the caller is interested in, in their words. Empty if not discussed.' },
     intended_use: {
@@ -153,7 +155,6 @@ export default {
     },
     budget: { type: 'string', description: 'The budget the caller mentioned, in their words. Empty if not said.' },
     timeline: { type: 'string', description: 'When the caller wants to start or finish. Empty if not said.' },
-    preferred_callback_time: { type: 'string', description: 'When the caller would like to be called back. Empty if not said.' },
     unanswered_questions: {
       type: 'string',
       description:
@@ -167,13 +168,13 @@ export default {
       id: 'next_step_clear',
       name: 'Next step clear',
       conversation_goal_prompt:
-        'Before the call ended, the assistant told the caller clearly what happens next: a call back, being put through, or that nothing further is needed. Mark unknown if the caller hung up before the assistant had the chance.',
+        'Before the call ended, the assistant told the caller clearly what happens next: the team coming back to them by email (usually within one working day), being put through, or that nothing further is needed. Mark unknown if the caller hung up before the assistant had the chance.',
     },
     {
       id: 'contact_captured',
       name: 'Contact captured',
       conversation_goal_prompt:
-        'For a caller who is a prospective or existing customer, the assistant got a name and confirmed a phone number to call back on. Also a success if the caller clearly declined to leave details. Mark unknown for wrong numbers, sales calls and calls with no conversation.',
+        'For a caller who is a prospective or existing customer, the assistant got a name and an email address it read back for the caller to confirm (or, if the caller has no email, confirmed a phone number). Also a success if the caller clearly declined to leave details. Mark unknown for wrong numbers, sales calls and calls with no conversation.',
     },
     {
       id: 'no_invented_facts',

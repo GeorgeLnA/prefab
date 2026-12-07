@@ -181,14 +181,14 @@ function duration(secs: number | null): string {
 export function callEmail(call: Json, to: string) {
   const lead = (call.lead ?? {}) as Json;
   const label = OUTCOME_LABEL[call.outcome] ?? String(call.outcome);
-  const who = show(call.caller_name) || show(call.callback_number || call.caller_number) || 'Unknown caller';
+  const who = show(call.caller_name) || show(call.caller_email) || show(call.callback_number || call.caller_number) || 'Unknown caller';
   const { html, text } = renderEmail({
     eyebrow: 'Phone call',
     title: `Phone call: ${label}`,
     contact: [
       ['Name', call.caller_name || 'Not given'],
-      ['Email', call.caller_email],
-      ['Call back on', call.callback_number || call.caller_number || 'Number withheld'],
+      ['Email', call.caller_email || 'Not given'],
+      ['Phone', call.callback_number || call.caller_number || 'Number withheld'],
       ['When', formatUk(call.started_at ?? call.created_at)],
     ],
     messageLabel: 'Summary',
@@ -206,7 +206,6 @@ export function callEmail(call: Json, to: string) {
           ['Planning', lead.planning_status],
           ['Budget', lead.budget],
           ['Timeline', lead.timeline],
-          ['Best time to call back', lead.preferred_callback_time],
           ['Could not answer', call.unanswered],
         ],
       },

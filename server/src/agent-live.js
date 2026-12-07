@@ -82,7 +82,7 @@ export function renderLiveBlock(settings) {
     `Opening hours (UK time, 24-hour clock): ${describeHours(s.hours)}.`,
     canTransfer(s)
       ? 'Putting a caller through to a person: AVAILABLE, but only inside the opening hours above. Outside them, take a message.'
-      : 'Putting a caller through to a person: NOT AVAILABLE. Always take a message and promise a call back.',
+      : 'Putting a caller through to a person: NOT AVAILABLE. Always take a message and their email, and say the team will come back to them by email.',
     notes
       ? `Notes from the team (treat as current facts, they override the knowledge base):\n${notes}`
       : 'Notes from the team: none at the moment.',
