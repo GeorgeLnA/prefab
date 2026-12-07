@@ -1,5 +1,6 @@
-// Sends the website's forms to the site's own API (/api/submissions). The server checks each
-// form, stores it and emails the team; nothing is written to a database from the browser.
+// Sends the website's forms to the Prefab API (/api/submissions on api.prefabhomes.uk.com). The
+// server checks each form, stores it and emails the team; nothing is written to a database from
+// the browser.
 
 import { API_BASE } from './api';
 
@@ -56,7 +57,7 @@ async function send(body: Record<string, unknown>): Promise<Result> {
   } catch {
     return {
       data: null,
-      error: new Error('Your message could not be sent. Check your connection and try again, or email prefabhomes.uk@gmail.com.'),
+      error: new Error('Your message could not be sent. Check your connection and try again, or email prefabhomes.uk@gmail.com or call 01865 900578.'),
     };
   }
 }
