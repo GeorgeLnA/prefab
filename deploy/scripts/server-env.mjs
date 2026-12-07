@@ -37,8 +37,9 @@ const need = (key, why) => {
   if (!server.get(key)) problems.push(`${key} is empty (${why})`);
 };
 need('DEPLOY_HOST', 'the server IP address');
-need('SITE_ADDRESS', 'the domain Caddy serves');
-need('PUBLIC_URL', 'the site address for links and the phone webhook');
+need('SITE_ADDRESS', "the API's own address, e.g. api.prefabhomes.uk.com");
+need('PUBLIC_URL', 'the website address, for links in emails');
+need('CORS_ORIGIN', 'the website address the browser calls the API from');
 need('POSTGRES_PASSWORD', 'run deploy/scripts/init-env.mjs on a fresh deploy/.env');
 if ((server.get('SESSION_SECRET') ?? '').length < 32) problems.push('SESSION_SECRET must be at least 32 characters');
 if ((server.get('ADMIN_PASSWORD') ?? '').length < 10) problems.push('ADMIN_PASSWORD must be at least 10 characters');

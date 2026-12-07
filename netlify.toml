@@ -1,0 +1,4 @@
+# The website is built and hosted by Netlify; its forms and admin panel talk to the API on the
+# Prefab server (deploy/). Netlify's own build settings (command, publish folder) still apply.
+[build.environment]
+  VITE_API_URL = "https://api.prefabhomes.uk.com"

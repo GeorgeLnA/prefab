@@ -220,7 +220,7 @@ await writeEnvValue('ELEVENLABS_AGENT_ID', finalAgentId);
 const publicUrl = (env.PUBLIC_URL ?? '').replace(/\/$/, '');
 const webhookUrl = publicUrl ? `${publicUrl}/api/voice/post-call` : '';
 if (!publicUrl) {
-  say('Call reports     not connected yet: add PUBLIC_URL (e.g. https://prefabhomes.uk.com) to voice-agent/.env and run this again');
+  say('Call reports     not connected yet: add PUBLIC_URL (the API's address, e.g. https://api.prefabhomes.uk.com) to voice-agent/.env and run this again');
 } else if (state.webhook_id && state.webhook_url === webhookUrl) {
   say('Call reports     already connected');
 } else {

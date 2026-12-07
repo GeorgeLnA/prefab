@@ -1,7 +1,8 @@
-# Prefab Homes on one server: the website, its API, the database and nightly backups.
+# Prefab Homes' back end on one server: the API (forms, admin panel, call reports), its database
+# and nightly backups. The website itself is on Netlify and calls the API at api.prefabhomes.uk.com.
 #
-# On the server this folder is /opt/prefab/deploy, next to /opt/prefab/server and /opt/prefab/dist,
-# the same layout as the project folder, so these paths work in both places.
+# On the server this folder is /opt/prefab/deploy, next to /opt/prefab/server, the same layout as
+# the project folder, so these paths work in both places.
 #
 #   docker compose up -d --build        start or update everything
 #   docker compose logs -f api          watch the API
@@ -49,7 +50,6 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in deploy/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ../dist:/srv/site:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

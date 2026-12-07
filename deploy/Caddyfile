@@ -1,9 +1,10 @@
-# Caddy serves the website and passes /api/* to the API. For a real domain it gets and renews
-# the HTTPS certificate by itself; the domain's DNS must point at this server first.
+# Caddy answers for the API's own address and passes /api/* to the API. The website itself stays
+# on Netlify and calls this address. For a real domain Caddy gets and renews the HTTPS
+# certificate by itself; the domain's DNS must point at this server first.
 #
 # SITE_ADDRESS (deploy/.env), for example:
-#   prefabhomes.uk.com, www.prefabhomes.uk.com     the live site
-#   http://localhost                             trying the whole stack on your own computer
+#   api.prefabhomes.uk.com     the live API
+#   http://localhost           trying the stack on your own computer
 
 {$SITE_ADDRESS} {
 	encode zstd gzip
@@ -12,24 +13,20 @@
 		reverse_proxy api:3000
 	}
 
+	# Nothing else lives here: the website is on Netlify.
 	handle {
-		root * /srv/site
-		# The site is a single-page app: any path that is not a file is the app.
-		try_files {path} /index.html
-		file_server
+		respond "Not found" 404
 	}
 
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		X-Frame-Options "SAMEORIGIN"
+		X-Frame-Options "DENY"
+		# Keep the API address out of search results.
+		X-Robots-Tag "noindex, nofollow"
 		-Server
 	}
-
-	# Built files have a hash in their name, so they can be cached for a year.
-	@hashed path /assets/*
-	header @hashed Cache-Control "public, max-age=31536000, immutable"
 
 	log {
 		output stdout

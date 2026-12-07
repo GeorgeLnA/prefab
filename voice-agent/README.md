@@ -75,7 +75,7 @@ Start step 5 (the phone number) on day one: Twilio can take up to three days to 
 
 1. Copy `voice-agent/.env.example` to `voice-agent/.env`. Git ignores it.
 2. Fill in the ElevenLabs API key and Voice ID.
-3. Once the server is live (step 3), add `PUBLIC_URL`, the site's address, for example `https://prefabhomes.uk.com`.
+3. Once the server is live (step 3), add `PUBLIC_URL`, the API's address: `https://api.prefabhomes.uk.com`.
 
 ### 3. The server
 

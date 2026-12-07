@@ -1,23 +1,25 @@
-# Prefab Homes on a Hetzner server
+# Prefab Homes' back end on a Hetzner server
 
-The website, its forms, the admin panel, the phone line's call reports and the database all run on one server. No Supabase, no EmailJS.
+The website stays on Netlify, which builds it from GitHub and serves it. Everything behind it runs on one server at `api.prefabhomes.uk.com`: the forms, the admin panel's data, the phone line's call reports and the database. No Supabase, no EmailJS.
 
 ```
-Visitor ── https://prefabhomes.uk.com ── Caddy (HTTPS, certificates renewed by itself)
-                                          ├─ /api/*  → API (Node): forms, admin panel, call reports
-                                          │             └─ Postgres database (backed up nightly)
-                                          └─ the rest → the built website (dist/)
-
-ElevenLabs ── /api/voice/post-call ─┘     Gmail (port 587) ← notification emails
+Visitor ── https://prefabhomes.uk.com ── Netlify (the website, built from GitHub)
+                │
+                └─ forms, admin panel ── https://api.prefabhomes.uk.com ── Caddy (HTTPS, renewed by itself)
+                                                                            └─ /api/* → API (Node)
+ElevenLabs ── /api/voice/post-call ──────────────────────────────────────────┘     └─ Postgres (backed up nightly)
+                                                                    Gmail (port 587) ← notification emails
 ```
+
+netlify.toml tells the Netlify build where the API is (`VITE_API_URL`), and the API only accepts browser requests from `CORS_ORIGIN`.
 
 | Where | What |
 |---|---|
 | `docker-compose.yml` | The four parts: database, API, Caddy, backups |
-| `Caddyfile` | Which domain, HTTPS, and what goes to the API |
+| `Caddyfile` | The API's address, HTTPS, and passing `/api/*` to the API |
 | `.env.example` | Every setting, with where each one comes from |
 | `provision.sh` | Prepares a brand-new server, once |
-| `deploy.sh` | Builds the site and puts the latest version on the server |
+| `deploy.sh` | Puts the latest API on the server (the website deploys itself to Netlify) |
 | `backup/` | The nightly backup job |
 | `scripts/` | Makes `deploy/.env`, and merges in the phone line's values on deploy |
 | `../server/` | The API, its database migrations and its checks |
@@ -37,15 +39,13 @@ In the Hetzner Cloud console, **Add Server**:
 
 Note the server's IPv4 address.
 
-### 2. Point the domain at it
+### 2. Point the API's address at it
 
-At the company that manages the domain's DNS, set:
+The domain's DNS is in Netlify (Domains > prefabhomes.uk.com). Add one record and leave the rest alone:
 
-- `A` record for `prefabhomes.uk.com` → the server's IPv4 address
-- `A` record for `www` → the same address
-- (optional) `AAAA` records for both → the server's IPv6 address
+- `A` record, name `api` → the server's IPv4 address
 
-Do this before the first deploy: Caddy needs the domain pointing at the server to get the HTTPS certificate. Check with `dig +short prefabhomes.uk.com`.
+Do this before the first deploy: Caddy needs `api.prefabhomes.uk.com` pointing at the server to get the HTTPS certificate. Check with `dig +short api.prefabhomes.uk.com`.
 
 ### 3. Prepare the server
 
@@ -66,7 +66,7 @@ node deploy/scripts/init-env.mjs
 This creates `deploy/.env` with a generated database password and session secret. Open it and fill in:
 
 - `DEPLOY_HOST`: the server's IPv4 address
-- `SITE_ADDRESS` and `PUBLIC_URL`: already set for prefabhomes.uk.com; change them if the site lives elsewhere
+- `SITE_ADDRESS` (the API's address), `PUBLIC_URL` (the website, for links in emails) and `CORS_ORIGIN` (the website allowed to call the API): already set for prefabhomes.uk.com
 - `ADMIN_PASSWORD`: at least 10 characters. It is now the only admin password
 - `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `NOTIFY_EMAIL`: see below
 
@@ -80,9 +80,9 @@ This creates `deploy/.env` with a generated database password and session secret
 ./deploy/deploy.sh
 ```
 
-It builds the website, uploads the site, the API and these files, starts everything and waits for `https://…/api/health` to answer. The first run takes a few minutes while Docker builds the API and Caddy gets the certificate.
+It uploads the API and these files, starts everything and waits for `https://api.prefabhomes.uk.com/api/health` to answer. The first run takes a few minutes while Docker builds the API and Caddy gets the certificate.
 
-Then open `https://prefabhomes.uk.com/admin` and log in.
+The website reaches the API once the branch with the new forms and admin panel is on GitHub's `main` (Netlify builds it). Then open `https://prefabhomes.uk.com/admin` and log in.
 
 ### 6. Bring the old form submissions across
 
@@ -98,7 +98,7 @@ After checking they are all in the admin panel, the Supabase project can be paus
 
 ### 7. Connect the phone line
 
-Add `PUBLIC_URL` (the same address as in `deploy/.env`) to `voice-agent/.env`, run the set-up script so ElevenLabs sends call reports to this server, then deploy once more so the server has the webhook secret:
+Add `PUBLIC_URL=https://api.prefabhomes.uk.com` (the API's address) to `voice-agent/.env`, run the set-up script so ElevenLabs sends call reports to this server, then deploy once more so the server has the webhook secret:
 
 ```bash
 node voice-agent/scripts/setup.mjs
@@ -114,11 +114,11 @@ The rest of the phone line is in [voice-agent/README.md](../voice-agent/README.m
 
 - Send a test enquiry from the contact form. It should appear under Submissions and arrive in the inbox.
 - On the Phone assistant tab, System status should show four "Ready" lines once the phone line is connected and the settings saved.
-- Add a free uptime monitor (UptimeRobot or Better Stack) on `https://prefabhomes.uk.com/api/health`, so you hear about an outage before a customer does.
+- Add a free uptime monitor (UptimeRobot or Better Stack) on `https://api.prefabhomes.uk.com/api/health`, so you hear about an outage before a customer does.
 
 ## Day to day
 
-**Put changes live:** `./deploy/deploy.sh` from the project folder. The database and backups are untouched; the API applies any new database migration by itself when it starts.
+**Put changes live:** website changes go live when they reach GitHub's `main` (Netlify). API changes: `./deploy/deploy.sh` from the project folder. The database and backups are untouched; the API applies any new database migration by itself when it starts.
 
 **Look at the server:**
 
@@ -162,13 +162,13 @@ docker compose up -d --build
 - Call reports are only accepted with ElevenLabs' signature.
 - HTTPS everywhere, with certificates renewed automatically.
 
-## Trying the whole stack on your own computer
+## Trying the stack on your own computer
 
-With Docker Desktop installed, a `deploy/.env` with `SITE_ADDRESS=http://localhost` and `PUBLIC_URL=http://localhost`, and the site built (`npm run build`):
+With Docker Desktop installed and a `deploy/.env` with `SITE_ADDRESS=http://localhost`, `PUBLIC_URL=http://localhost:5173` and `CORS_ORIGIN=http://localhost:5173`:
 
 ```bash
 cd deploy
 docker compose up --build
 ```
 
-Then open http://localhost. For working on the admin panel without Docker, use the lighter preview in [voice-agent/README.md](../voice-agent/README.md) ("Try it locally").
+Then run the site against it with `VITE_API_URL=http://localhost npm run dev`. For working on the admin panel without Docker, use the lighter preview in [voice-agent/README.md](../voice-agent/README.md) ("Try it locally").
